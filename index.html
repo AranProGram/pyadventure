@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PyVenture · Aprende Python desde cero</title>
+<meta name="description" content="Curso interactivo de Python en el navegador. Ejecuta código real, gana XP y completa retos.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+
+<!-- ============= SETUP SCREEN ============= -->
+<section id="screen-setup" class="screen active">
+  <div class="setup-card">
+    <div class="setup-logo">🐍 PyVenture</div>
+    <h1 data-i18n="setup.welcome">Bienvenido, futuro programador</h1>
+    <p class="muted" data-i18n="setup.tagline">Aprende Python ejecutando código real, directamente en tu navegador.</p>
+
+    <div class="setup-field">
+      <label data-i18n="setup.username">¿Cómo te llamas?</label>
+      <input id="setupName" type="text" maxlength="24" placeholder="Tu nombre" autocomplete="off">
+    </div>
+
+    <div class="setup-field">
+      <label data-i18n="setup.avatar">Elige tu avatar</label>
+      <div id="avatarGrid" class="avatar-grid"></div>
+    </div>
+
+    <div class="setup-row">
+      <div class="setup-field flex">
+        <label data-i18n="setup.language">Idioma</label>
+        <select id="setupLang">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="setup-field flex">
+        <label data-i18n="setup.theme">Tema</label>
+        <select id="setupTheme">
+          <option value="dark">Oscuro</option>
+          <option value="light">Claro</option>
+        </select>
+      </div>
+    </div>
+
+    <label class="legal-check">
+      <input type="checkbox" id="setupLegal">
+      <span data-i18n="setup.legal">Acepto el <a href="legal/acuerdo.html" target="_blank">Acuerdo de Usuario</a> y los <a href="legal/terminos.html" target="_blank">Términos y Condiciones</a>.</span>
+    </label>
+
+    <button id="setupStart" class="primary big" disabled data-i18n="setup.start">Empezar a programar →</button>
+  </div>
+</section>
+
+<!-- ============= MAIN MENU ============= -->
+<section id="screen-menu" class="screen">
+  <header class="menu-header">
+    <div class="user-chip">
+      <img id="menuAvatar" alt="" width="42" height="42">
+      <div>
+        <div class="user-name" id="menuName">—</div>
+        <div class="user-meta"><span id="menuXp">0</span> XP · <span data-i18n="menu.level">Nivel</span> <span id="menuLevel">1</span></div>
+      </div>
+    </div>
+    <div class="menu-actions">
+      <button id="btnLang" class="ghost" title="Idioma">🌐 ES/EN</button>
+      <button id="btnTheme" class="ghost" title="Tema">🌓</button>
+      <a href="legal/contacto.html" target="_blank" class="ghost" data-i18n="menu.contact">Contacto</a>
+      <button id="btnReset" class="ghost danger" data-i18n="menu.reset">Borrar progreso</button>
+    </div>
+  </header>
+
+  <div class="menu-hero">
+    <h1>🐍 PyVenture</h1>
+    <p class="muted" data-i18n="menu.subtitle">Curso interactivo de Python. Ejecuta código real, resuelve retos, sube de nivel.</p>
+    <div class="menu-cta">
+      <button id="menuContinue" class="primary big">▶ <span data-i18n="menu.continue">Continuar donde lo dejé</span></button>
+      <button id="menuStart" class="ghost big" data-i18n="menu.start_over">Empezar desde el principio</button>
+    </div>
+  </div>
+
+  <div id="modulesGrid" class="modules-grid"></div>
+</section>
+
+<!-- ============= LESSON SCREEN ============= -->
+<section id="screen-lesson" class="screen app-grid">
+  <aside id="sidebar" class="sidebar">
+    <button id="btnMenu" class="sidebar-menu" title="Menú">☰</button>
+    <div class="user-chip mini">
+      <img id="lessonAvatar" alt="" width="32" height="32">
+      <div>
+        <div class="user-name" id="lessonName">—</div>
+        <div class="user-meta"><span id="lessonXp">0</span> XP</div>
+      </div>
+    </div>
+    <div class="prog">
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="prog-meta"><span id="progText">0 / 0</span> · <span class="badge" id="streakChip">🔥 0</span></div>
+    </div>
+    <div id="lessonList" class="lesson-list"></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="lessonTitle">—</h2>
+      <div class="top-actions">
+        <button id="btnMenu2" class="ghost" data-i18n="lesson.back_menu">← Menú</button>
+        <button id="btnLang2" class="ghost" title="Idioma">🌐</button>
+        <button id="btnTheme2" class="ghost" title="Tema">🌓</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="pane theory-pane">
+        <div id="theory" class="theory"></div>
+        <div id="exerciseBox" class="exercise-box"></div>
+      </div>
+
+      <div class="pane code-pane">
+        <div class="code-head">
+          <h3>⌨️ <span data-i18n="lesson.editor">Tu código</span> <span class="muted small">(escríbelo desde cero)</span></h3>
+          <div class="hint-inline" id="hintInline" style="display:none"></div>
+        </div>
+        <textarea id="code" class="code" spellcheck="false" placeholder="# Escribe tu código aquí..."></textarea>
+        <div class="editor-bar">
+          <button id="runBtn" class="primary">▶ <span data-i18n="lesson.run">Ejecutar</span></button>
+          <button id="checkBtn">✅ <span data-i18n="lesson.check">Comprobar</span></button>
+          <button id="hintBtn" class="ghost">💡 <span data-i18n="lesson.hint">Pista</span></button>
+          <button id="solBtn" class="ghost">👁 <span data-i18n="lesson.solution">Ver solución</span></button>
+          <button id="resetBtn" class="ghost">↺ <span data-i18n="lesson.reset_code">Reiniciar</span></button>
+          <span class="spacer"></span>
+          <span class="pill">⌘ + Enter</span>
+        </div>
+        <div class="output-head"><h3>📤 <span data-i18n="lesson.output">Salida</span></h3><span id="pyStatus" class="status">⏳ Cargando Python…</span></div>
+        <pre id="output" class="out">Pulsa ▶ Ejecutar para lanzar tu código.</pre>
+        <div id="checkBar" class="checks" style="display:none"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<!-- ============= CHAT BUBBLE ============= -->
+<a id="chatBubble"
+   href="https://genspark.ai"
+   target="_blank"
+   rel="noopener"
+   title="Pregunta a la IA">
+  <span class="chat-icon">💬</span>
+  <span class="chat-text" data-i18n="chat.ask">Pregunta a la IA</span>
+</a>
+
+<!-- ============= TOAST ============= -->
+<div id="toast" class="toast"></div>
+
+<!-- ============= SCRIPTS ============= -->
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/avatars.js"></script>
+<script src="assets/lessons.js"></script>
+<script src="assets/runner.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
