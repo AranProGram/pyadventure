@@ -10,6 +10,7 @@
     user:   "pv_user",
     prof:   "pv_profile",
     prog:   "pv_progress",
+    drafts: "pv_drafts",
     settings:"pv_settings",
   };
 
@@ -23,6 +24,7 @@
     settings: Object.assign({theme:"dark", lang:"es"}, loadSettings()),
     user: null,
     progress: {},
+    drafts: {},
     currentLessonId: null,
   };
 
@@ -30,6 +32,8 @@
   function init(){
     applyTheme(state.settings.theme);
     applyLang(state.settings.lang);
+    state.progress = loadJSON(STORE.prog) || {};
+    state.drafts = loadJSON(STORE.drafts) || {};
     // Decide which screen to show
     const profile = loadJSON(STORE.prof);
     if (profile && profile.name){
@@ -44,11 +48,11 @@
 
   function bootPythonInBackground(){
     window.PyRunner.boot().then(()=>{
-      const els = document.querySelectorAll(".pyStatus");
+      const els = document.querySelectorAll("#pyStatus");
       els.forEach(e=>{ e.textContent = window.t ? window.t("pyStatus.ready") : "✅ Python listo"; e.classList.add("ok"); });
     }).catch(err=>{
-      const els = document.querySelectorAll(".pyStatus");
-      els.forEach(e=>{ e.textContent = "❌ " + (err.message || err); });
+      const els = document.querySelectorAll("#pyStatus");
+      els.forEach(e=>{ e.textContent = (window.t ? window.t("pyStatus.error") : "❌ Python error") + ": " + (err.message || err); e.classList.remove("ok"); });
     });
   }
 
@@ -116,17 +120,17 @@
     const grid = $("modulesGrid");
     grid.innerHTML = "";
     const lang = state.settings.lang;
-    window.MODULES.forEach((mod, idx)=>{
+    window.MODULES.forEach(mod=>{
       const doneCount = mod.lessons.filter(L=> state.progress[L.id]?.done).length;
       const card = document.createElement("div");
-      card.className = "module-card" + (idx===0? "" : (doneCount>0? "" : " locked"));
+      card.className = "module-card";
       card.innerHTML = `
         <div class="m-head">
           <span class="m-icon">${mod.icon}</span>
           <span class="badge">${doneCount} / ${mod.lessons.length}</span>
         </div>
-        <h3>${mod.title[lang]}</h3>
-        <div class="m-desc">${mod.desc[lang]}</div>
+        <h3>${lang === "en" ? mod.titleEn : mod.title}</h3>
+        <div class="m-desc">${lang === "en" ? mod.descEn : mod.desc}</div>
         <div class="m-meta">
           <span>⭐ ${sumXP(mod.lessons)} XP</span>
           <div class="progress-mini"><span style="width:${(100*doneCount/mod.lessons.length).toFixed(0)}%"></span></div>
@@ -164,7 +168,11 @@
     state.settings.lang = state.settings.lang === "es" ? "en" : "es";
     applyLang(state.settings.lang); saveSettings(state.settings);
     renderMenu();
-    if (state.currentLessonId) renderLesson(state.currentLessonId);
+    if (state.currentLessonId){
+      const draft = $("code").value;
+      renderLesson(state.currentLessonId);
+      $("code").value = draft;
+    }
   }
   function toggleTheme(){
     state.settings.theme = state.settings.theme === "light" ? "dark" : "light";
@@ -221,7 +229,10 @@
     $("lessonTitle").textContent = (L.title?.[lang] || L.title) + (L.exam ? "  ·  " + window.t("ui.exam") : "");
     $("theory").innerHTML  = L.theory?.[lang] || "";
     $("exerciseBox").innerHTML = L.exercise?.[lang] || "";
-    $("code").value = L.starter || "";
+    const draft = state.drafts[id];
+    $("code").value = draft?.code ?? ((lang === "en" ? L.starterEn : L.starter) || L.starter || "");
+    $("stdin").value = draft?.stdin || "";
+    updateInputBox();
     $("code").placeholder = "# " + (lang==="es" ? "Escribe tu código aquí y pulsa ▶ Ejecutar" : "Type your code and press ▶ Run");
     $("output").textContent = window.t("out.ready");
     $("output").className = "out";
@@ -234,10 +245,13 @@
   /* Run user code — the previously-broken button */
   async function onRun(){
     const code = $("code").value;
-    if (!code.trim()) { toast(lang==="en"?"Type some code first.":"Escribe algo de código antes de ejecutar."); return; }
+    if (!code.trim()) { toast(state.settings.lang==="en"?"Type some code first.":"Escribe algo de código antes de ejecutar."); return; }
     $("output").className = "out";
     $("output").textContent = window.t("out.running");
-    const r = await window.PyRunner.run(code, []);
+    let r;
+    const inputs = $("stdin").value === "" ? [] : $("stdin").value.split(/\r?\n/);
+    try { r = await window.PyRunner.run(code, inputs); }
+    catch (err) { r = { error: err.message || String(err), output: "" }; }
     $("output").className = "out " + (r.error ? "err" : "ok");
     const banner = r.error ? `❌ ${r.error}` : "✅ OK";
     $("output").textContent = `${banner}\n${r.output}`.trim();
@@ -301,9 +315,10 @@
   function onHint(){
     const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
     if (!L) return;
+    const hint = state.settings.lang === "en" ? (L.hintEn || L.hint) : L.hint;
     $("hintInline").style.display = "inline-block";
-    $("hintInline").textContent = "💡 " + L.hint;
-    toast(window.t("toast.hint",{hint:L.hint}));
+    $("hintInline").textContent = "💡 " + hint;
+    toast(window.t("toast.hint",{hint}));
   }
   function onSolution(){
     if (!confirm(window.t("confirm.solution"))) return;
@@ -315,16 +330,27 @@
   function onReset(){
     const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
     if (!L) return;
-    $("code").value = L.starter;
+    $("code").value = (state.settings.lang === "en" ? L.starterEn : L.starter) || L.starter || "";
+    $("stdin").value = "";
+    delete state.drafts[L.id];
+    saveJSON(STORE.drafts, state.drafts);
+    updateInputBox();
     $("output").textContent = window.t("out.ready");
+  }
+  function updateInputBox(){
+    $("stdinBox").hidden = !/(^|\W)input\s*\(/m.test($("code").value);
+  }
+  function saveCurrentDraft(){
+    if (!state.currentLessonId) return;
+    state.drafts[state.currentLessonId] = { code: $("code").value, stdin: $("stdin").value };
+    saveJSON(STORE.drafts, state.drafts);
   }
   function onMenu(){
     showScreen("screen-menu");
     renderMenu();
   }
   function toggleSidebar(){
-    document.querySelector(".app-grid").classList.toggle("show-sidebar");
-    document.querySelector(".app-grid").classList.toggle("sidebar-collapsed");
+    document.querySelector(".sidebar").classList.toggle("collapsed");
   }
 
   // Wire lesson screen buttons
@@ -341,6 +367,8 @@
     if (e.key === "Tab"){ e.preventDefault(); insertTab(); }
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); onRun(); }
   });
+  $("code").addEventListener("input", ()=>{ updateInputBox(); saveCurrentDraft(); });
+  $("stdin").addEventListener("input", saveCurrentDraft);
   function insertTab(){
     const ta = $("code"), s = ta.selectionStart, en = ta.selectionEnd;
     ta.value = ta.value.slice(0,s) + "    " + ta.value.slice(en);

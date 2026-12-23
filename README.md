@@ -9,10 +9,10 @@ Curso interactivo de **Python en el navegador**. Ejecuta código real, supera re
 ## ✨ Características
 
 - 🐍 **Python real** ejecutado en el navegador vía [Pyodide](https://pyodide.org).
-- 📚 **8 módulos · 30 lecciones · 1 examen final** integrador.
-- ▶ **Ejecutar & ✅ Comprobar** — cada reto tiene tests automáticos.
+- 📚 **9 módulos · 33 lecciones**, con exámenes por módulo y un examen final integrador.
+- ▶ **Ejecutar & ✅ Comprobar** — cada reto tiene tests automáticos. Los programas con `input()` reciben valores escritos uno por línea.
 - 🌗 **Tema claro / oscuro** y **idioma Español / Inglés**.
-- 👤 **Perfil** — nombre, avatar y progreso en `localStorage` (sin servidor).
+- 👤 **Perfil** — nombre, avatar, progreso y borradores por lección en `localStorage` (sin servidor).
 - 💬 **Burbuja de IA** para preguntas rápidas.
 - 📜 Páginas legales: [Acuerdo](legal/acuerdo.html), [Términos](legal/terminos.html), [Contacto](legal/contacto.html).
 
