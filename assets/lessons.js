@@ -219,7 +219,7 @@
       exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con la lista <code>[3,1,4,1,5,9,2,6]</code> imprime: longitud, máximo, mínimo y suma (cada uno en una línea). Añade 7 al final y vuelve a imprimir la lista.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>List operations.</p>",
       solution:'nums = [3, 1, 4, 1, 5, 9, 2, 6]\nprint("len:", len(nums))\nprint("max:", max(nums))\nprint("min:", min(nums))\nprint("sum:", sum(nums))\nnums.append(7)\nprint(nums)\n',
-      checks:mk([{label:"Suma = 30",py:'_print("OK" if "30" in _OUT.getvalue() else "FAIL")'},
+      checks:mk([{label:"Suma = 31",py:'_print("OK" if "sum: 31" in _OUT.getvalue().lower() else "FAIL")'},
                  {label:"Aparece 9 (max)",py:'_print("OK" if "9" in _OUT.getvalue() else "FAIL")'},
                  {label:"Aparece 1 (min)",py:'_print("OK" if "1" in _OUT.getvalue() else "FAIL")'}]) },
 
@@ -247,7 +247,7 @@
       exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>To-do list.</p>",
       solution:'tareas = ["estudiar","comprar pan","llamar a Ana"]\nfor i,t in enumerate(tareas,1): print(f"{i}. {t}")\ntareas.remove("comprar pan")\ntareas.sort()\nfor i,t in enumerate(tareas,1): print(f"{i}. {t}")\n',
       checks:mk([{label:"Lista numerada",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip().startswith(tuple("123456789"))];_print("OK" if len(lines)>=3 else f"FAIL:{len(lines)} lineas")'},
-                 {label:"Tras quitar 1 quedan 6 líneas",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if len(lines)==6 else f"FAIL:{len(lines)}")'}]) }
+                 {label:"Tras quitar 1 quedan 5 líneas",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if len(lines)==5 else f"FAIL:{len(lines)}")'}]) }
   ];
 
   // ---- M6: dicts + sets -----------------------------------------------------
@@ -266,7 +266,7 @@
       exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con <code>a={1,2,3,4}</code> y <code>b={3,4,5,6}</code> imprime unión, intersección y diferencia (cada una en su línea).</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Set operations.</p>",
       solution:'a = {1,2,3,4}\nb = {3,4,5,6}\nprint("Unión:", a | b)\nprint("Intersección:", a & b)\nprint("Diferencia:", a - b)\n',
-      checks:mk([{label:"Unión correcta",py:'_print("OK" if any(l.strip()=="{1, 2, 3, 4, 5, 6}" for l in _OUT.getvalue().splitlines()) else "FAIL")'}]) },
+      checks:mk([{label:"Unión correcta",py:'_print("OK" if "{1, 2, 3, 4, 5, 6}" in _OUT.getvalue() else "FAIL")'}]) },
 
     { id:"m6_e1", exam:true, title:TT.m6_e1, titleEn:TT_EN.m6_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
       hint:"Dict de dicts + input",
@@ -375,6 +375,21 @@
       FLAT.push({ ...L, moduleId:mod.id, moduleIcon:mod.icon });
     }
   }
+
+  const HINT_EN = {
+    m0_l1:'print("Hello, world!")', m0_l2:"Use several print() calls", m0_l3:"Read the error and fix it",
+    m1_l1:"Variable = value", m1_l2:"type(x) tells you", m1_l3:'Start with f"…{variable}"',
+    m1_e1:"Combine variables and f-strings in one card", m2_l1:"+, -, *, /, //, %", m2_l2:"and, or, not",
+    m2_l3:"int(input(...))", m2_e1:"C=(F-32)*5/9, F=C*9/5+32", m3_l1:"Indent with 4 spaces",
+    m3_l2:"range(1, 21)", m3_l3:"Remember n += 1", m3_e1:"BMI = weight / height²",
+    m4_l1:"strip(), upper(), lower()", m4_l2:"split() and join(sep, list)",
+    m4_e1:"8+ characters, 1 uppercase letter, 1 digit", m5_l1:"append, sort", m5_l2:"enumerate(..., 1)",
+    m5_l3:"a, b = tuple", m5_e1:"append, remove, sort + enumerate", m6_l1:"{} or dict()",
+    m6_l2:"| and &", m6_e1:"Nested dicts + input", m7_l1:"def greet():", m7_l2:"return ...",
+    m7_l3:"int(input())", m7_e1:"PIN + try/except + balance", m8_l1:"open(path)",
+    m8_l2:"import math", m8_l3:"__init__(self,...)", m8_e1:"Book class + dict + input"
+  };
+  for (const L of FLAT) L.hintEn = HINT_EN[L.id] || L.hint;
 
   window.LESSONS = FLAT;
   window.MODULES = MODULES;

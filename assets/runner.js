@@ -37,12 +37,6 @@ def _print(s):
   }
 
   /* ---- helpers ---- */
-  function captureStd(py){
-    const buf = { lines: [], text(){ return this.lines.join(""); } };
-    py.setStdout({ batched: s => buf.lines.push(s) });
-    py.setStderr({ batched: s => buf.lines.push("⚠️ " + s) });
-    return buf;
-  }
   function silentStd(py){
     py.setStdout({ batched: ()=>{} });
     py.setStderr({ batched: ()=>{} });
@@ -62,12 +56,13 @@ def input(prompt=""):
         return ""
     return _INPUTS_JS.pop(0)
 `);
-    const cap = captureStd(py);
     try {
       await py.runPythonAsync(userCode);
-      return { ok: true, output: cap.text() };
+      const output = await py.runPythonAsync("_OUT.getvalue()");
+      return { ok: true, output };
     } catch (e) {
-      return { ok: false, output: cap.text(), error: String(e.message || e) };
+      const output = await py.runPythonAsync("_OUT.getvalue()");
+      return { ok: false, output, error: String(e.message || e) };
     } finally {
       silentStd(py);
     }
@@ -86,25 +81,24 @@ def input(prompt=""):
     py.globals.set("_SETUP_PY",   setupPy || "");
     py.globals.set("_CHECK_PY",   checkPy || "");
 
-    const cap = captureStd(py);
     try {
       await py.runPythonAsync(`
 # ── isolated namespace ─────────────────────────────────────────────────────
 _NS = {}
-try:
-    exec(_USER_CODE, _NS)
-except Exception as _uerr:
-    print(f"FAIL:error_usuario {_uerr}")
-
-# Non-blocking input() bound to the JS-backed queue.
+# Bind queued input before running the learner's code so input() never falls
+# through to Pyodide's unsupported interactive stdin implementation.
 def _input_fn(prompt=""):
     if prompt:
         print(prompt, end="")
     if not _INPUTS_JS:
         return ""
     return _INPUTS_JS.pop(0)
+_NS["input"] = _input_fn
+try:
+    exec(_USER_CODE, _NS)
+except Exception as _uerr:
+    print(f"FAIL:error_usuario {_uerr}")
 
-_NS["input"]    = _input_fn
 _NS["_print"]   = _print
 _NS["_OUT"]     = _OUT
 _NS["_INPUTS"]  = _INPUTS_JS
@@ -118,7 +112,7 @@ if _SETUP_PY.strip():
 
 # Pre-bind globals for the check so it has access to _OUT, _print, _INPUTS
 _NS["_INPUTS_JS"] = _INPUTS_JS
-_NS["globals"]   = _NS  # so checks that say `globals()` see user ns
+_NS["globals"]   = _NS  # let checks inspect the learner namespace
 
 # ── run the check ─────────────────────────────────────────────────────────
 try:
@@ -129,7 +123,7 @@ except Exception as _cerr:
     } finally {
       silentStd(py);
     }
-    const text = cap.text();
+    const text = await py.runPythonAsync("_OUT.getvalue()");
     const lines = text.split("\n").map(l => l.trim()).filter(l => l);
     if (!lines.length) return { ok:false, detail:"sin_salida" };
     const last = lines[lines.length-1];
