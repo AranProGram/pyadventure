@@ -98,7 +98,8 @@
       <div class="bar"><div id="barFill"></div></div>
       <div class="prog-meta"><span id="progText">0 / 0</span> · <span class="badge" id="streakChip">🔥 0</span></div>
     </div>
-    <div id="lessonList" class="lesson-list"></div>
+    <button id="btnToggleLessons" class="ghost lesson-list-toggle" data-i18n="lesson.show_lessons">📚 Ver todas las lecciones</button>
+    <div id="lessonList" class="lesson-list collapsed"></div>
   </aside>
 
   <main class="main">
@@ -113,6 +114,7 @@
 
     <div class="content">
       <div class="pane theory-pane">
+        <h3>📘 <span data-i18n="lesson.explanation">Explicación de esta lección</span></h3>
         <div id="theory" class="theory"></div>
         <div id="exerciseBox" class="exercise-box"></div>
       </div>
