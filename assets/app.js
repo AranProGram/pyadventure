@@ -26,6 +26,7 @@
     progress: {},
     drafts: {},
     currentLessonId: null,
+    showLessonList: false,
   };
 
   /* ---------------------- BOOT ---------------------- */
@@ -198,6 +199,8 @@
   function renderSidebar(){
     const ul = $("lessonList");
     ul.innerHTML = "";
+    ul.classList.toggle("collapsed", !state.showLessonList);
+    $("btnToggleLessons").textContent = window.t(state.showLessonList ? "lesson.hide_lessons" : "lesson.show_lessons");
     const lang = state.settings.lang;
     window.LESSONS.forEach(L=>{
       const li = document.createElement("div");
@@ -227,8 +230,8 @@
     if (!L) return;
     const lang = state.settings.lang;
     $("lessonTitle").textContent = (L.title?.[lang] || L.title) + (L.exam ? "  ·  " + window.t("ui.exam") : "");
-    $("theory").innerHTML  = L.theory?.[lang] || "";
-    $("exerciseBox").innerHTML = L.exercise?.[lang] || "";
+    $("theory").innerHTML = lang === "en" ? (L.theoryEn || L.theory || "") : (L.theory || "");
+    $("exerciseBox").innerHTML = lang === "en" ? (L.exerciseEn || L.exercise || "") : (L.exercise || "");
     const draft = state.drafts[id];
     $("code").value = draft?.code ?? ((lang === "en" ? L.starterEn : L.starter) || L.starter || "");
     $("stdin").value = draft?.stdin || "";
@@ -352,6 +355,11 @@
   function toggleSidebar(){
     document.querySelector(".sidebar").classList.toggle("collapsed");
   }
+  $("btnToggleLessons").addEventListener("click", ()=>{
+    state.showLessonList = !state.showLessonList;
+    $("lessonList").classList.toggle("collapsed", !state.showLessonList);
+    $("btnToggleLessons").textContent = window.t(state.showLessonList ? "lesson.hide_lessons" : "lesson.show_lessons");
+  });
 
   // Wire lesson screen buttons
   $("runBtn").onclick   = onRun;
