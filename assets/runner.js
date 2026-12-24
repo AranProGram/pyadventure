@@ -128,8 +128,9 @@ except Exception as _cerr:
     if (!lines.length) return { ok:false, detail:"sin_salida" };
     const last = lines[lines.length-1];
     // Acceptable pass: exact "OK"
-    const ok = last === "OK";
-    return { ok, detail: ok ? "OK" : last };
+    const executionFailed = lines.some(line => /^FAIL:(error_usuario|setup|check)\b/.test(line));
+    const ok = last === "OK" && !executionFailed;
+    return { ok, detail: ok ? "OK" : (lines.find(line => /^FAIL:(error_usuario|setup|check)\b/.test(line)) || last) };
   }
 
   window.PyRunner = { run, runCheck, boot: bootPyodide };
