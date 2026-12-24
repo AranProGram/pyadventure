@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="assets/css/experience.css?v=profiles1">
 <link rel="stylesheet" href="assets/css/legal.css">
 <link rel="stylesheet" href="assets/css/studio.css?v=brief2">
+<link rel="stylesheet" href="assets/css/exams.css?v=1">
 </head>
 <body>
 
@@ -153,6 +154,7 @@
       <form method="dialog"><button autofocus data-i18n-title="ui.close">×</button></form>
     </div>
     <div id="modulesGrid" class="modules-grid"></div>
+    <button id="finalExam"></button>
   </dialog>
   <footer class="course-footer">
     <a href="legal/acuerdo.html" data-i18n="legal.agreement">Acuerdo</a>
@@ -265,7 +267,8 @@
       </div>
       <div class="lesson-navigation">
           <button id="prevLesson" class="ghost" data-i18n="journey.previous">← Anterior</button>
-          <button id="nextLesson" class="ghost" data-i18n="journey.next">Siguiente →</button>
+          <button id="lessonExam" hidden></button>
+          <button id="nextLesson" class="ghost">Siguiente →</button>
         </div>
     </div>
   </main>
@@ -290,11 +293,14 @@
 <!-- ============= SCRIPTS ============= -->
 <script src="assets/i18n.js?v=profiles1"></script>
 <script src="assets/avatars.js?v=2"></script>
-<script src="assets/lessons.js"></script>
+<script src="assets/lessons.js?v=exams1"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
 <script src="assets/cloud-config.js?v=email2"></script>
-<script src="assets/cloud.js?v=session2"></script>
-<script src="assets/app.js?v=profiles1"></script>
+<dialog id="examDialog" aria-labelledby="examTitle"></dialog>
+<script src="assets/exam-bank.js?v=1"></script>
+<script src="assets/exams.js?v=1"></script>
+<script src="assets/cloud.js?v=exams1"></script>
+<script src="assets/app.js?v=exams1"></script>
 </body>
 </html>

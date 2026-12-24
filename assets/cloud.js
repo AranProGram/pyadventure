@@ -56,6 +56,14 @@
     for (const {id} of window.LESSONS) {
       if (progress[id]?.done) completed[id] = progress[id].when || 0;
     }
+    // Score keys are immutable so the server's set union keeps the highest
+    // result even when a stale device syncs later. Never send answers or code.
+    const exams = new Map(window.LESSONS.map(l=>[l.id,3]));
+    exams.set("final",window.LESSONS.length);
+    for (const [exam,max] of exams) {
+      const best = progress._exams?.[exam];
+      if (Number.isInteger(best) && best>=0 && best<=max) completed["exam/"+exam+"/"+best] = true;
+    }
     const args = {p_profile:profileId, p_completed:completed, p_practice:Object.fromEntries((read(daysKey)||[]).map(d=>[d,true]))};
     if (profile) Object.assign(args,{p_name:profile.name,p_avatar:profile.avatar});
     const {data,error} = await client.rpc("pyventure_profile_sync",args).single();
@@ -64,6 +72,14 @@
     const merged = read(progressKey) || {};
     for (const {id} of window.LESSONS) {
       if (Object.hasOwn(data.completed,id)) merged[id] = {done:true,when:Number(data.completed[id]) || null};
+    }
+    for (const [exam,max] of exams) {
+      for (let score=max; score>=0; score--) {
+        if (data.completed["exam/"+exam+"/"+score] !== true) continue;
+        const best = merged._exams ||= {};
+        best[exam] = Math.max(best[exam] ?? 0,score);
+        break;
+      }
     }
     const days = new Set([...(read(daysKey)||[]), ...Object.keys(data.practice)]);
     localStorage.setItem(progressKey,JSON.stringify(merged));

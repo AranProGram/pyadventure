@@ -19,7 +19,7 @@
     m5_l1:"Listas",                 m5_l2:"Recorrer listas",       m5_l3:"Tuplas y desempaquetado", m5_e1:"Examen · Lista de tareas",
     m6_l1:"Diccionarios",           m6_l2:"Conjuntos (sets)",      m6_e1:"Examen · Agenda de contactos",
     m7_l1:"Funciones",              m7_l2:"Parámetros y retorno",  m7_l3:"try/except",              m7_e1:"Examen · Cajero automático",
-    m8_l1:"Leer y escribir archivos",m8_l2:"Módulos y librerías",  m8_l3:"Clases y objetos",        m8_e1:"Examen final · El gran programa"
+    m8_l1:"Leer y escribir archivos",m8_l2:"Módulos y librerías",  m8_l3:"Clases y objetos",        m8_e1:"Proyecto final · El gran programa"
   };
   const TT_EN = {
     m0_l1:"Your first program",     m0_l2:"Say hello to the world",m0_l3:"Errors that teach",
@@ -30,7 +30,7 @@
     m5_l1:"Lists",                  m5_l2:"Iterating lists",       m5_l3:"Tuples & unpacking",       m5_e1:"Exam · To-do list",
     m6_l1:"Dictionaries",           m6_l2:"Sets",                  m6_e1:"Exam · Contact book",
     m7_l1:"Functions",              m7_l2:"Parameters & return",   m7_l3:"try/except",               m7_e1:"Exam · ATM machine",
-    m8_l1:"Reading & writing files",m8_l2:"Modules & libraries",   m8_l3:"Classes & objects",        m8_e1:"Final exam · The big program"
+    m8_l1:"Reading & writing files",m8_l2:"Modules & libraries",   m8_l3:"Classes & objects",        m8_e1:"Final project · The big program"
   };
 
   // Starter is intentionally almost EMPTY so the user writes code from scratch.
@@ -347,10 +347,10 @@
 
     { id:"m8_e1", exam:true, title:TT.m8_e1, titleEn:TT_EN.m8_e1, xp:40, starter:STARTER, starterEn:STARTER_EN,
       hint:"Clase Libro + dict + input",
-      theory:"<h4>Examen final</h4><p>Integra todo: clases, dict, input, f-strings.</p>",
-      theoryEn:"<h4>Final exam</h4><p>Combine everything.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen final</div><p>Define la clase <code>Libro</code> con <code>titulo</code>, <code>autor</code>, <code>año</code>. Pre-carga 3 libros en un dict y muéstralos. Pide al usuario una nueva clave y datos, añádelo y vuelve a listar todo con el total.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Final exam</div><p>Combine everything.</p>",
+      theory:"<h4>Proyecto final</h4><p>Integra todo: clases, dict, input, f-strings.</p>",
+      theoryEn:"<h4>Final project</h4><p>Combine everything.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Proyecto final</div><p>Define la clase <code>Libro</code> con <code>titulo</code>, <code>autor</code>, <code>año</code>. Pre-carga 3 libros en un dict y muéstralos. Pide al usuario una nueva clave y datos, añádelo y vuelve a listar todo con el total.</p>",
+      exerciseEn:"<div class=\"ex-title\">🎯 Final project</div><p>Combine everything.</p>",
       solution:'class Libro:\n    def __init__(self,t,a,y):\n        self.titulo=t; self.autor=a; self.año=y\n    def __str__(self):\n        return f"{self.titulo} ({self.año}) - {self.autor}"\nbib={\n    "lotr":Libro("El Señor de los Anillos","Tolkien",1954),\n    "hobbit":Libro("El Hobbit","Tolkien",1937),\n    "dune":Libro("Dune","Herbert",1965),\n}\nprint("=== Biblioteca inicial ===")\nfor k,v in bib.items(): print(f"· {k}: {v}")\nnc=input("Clave nuevo: ")\nprint("Total:", len(bib)+1)\n',
       checks:mk([{label:"Lista inicial: lotr, hobbit, dune",py:'_print("OK" if \"lotr\" in _OUT.getvalue() and \"hobbit\" in _OUT.getvalue() and \"dune\" in _OUT.getvalue() else \"FAIL\")'},
                  {label:"Al pedir clave muestra Total 4",setup:'_INPUTS=["1984"]',py:'_print("OK" if "Total" in _OUT.getvalue() and "4" in _OUT.getvalue() else "FAIL")'}]) }

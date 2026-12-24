@@ -1,0 +1,48 @@
+#examDialog {
+  --violet:#bdb2ff;
+  color:var(--text); background:var(--panel);
+  border:1px solid var(--line); border-radius:22px;
+  width:min(660px,96vw); max-width:96vw; max-height:94dvh;
+  margin:auto; padding:clamp(16px,4vw,32px); line-height:1.55;
+  overscroll-behavior:contain; box-shadow:0 20px 70px #0004;
+}
+[data-theme="light"] #examDialog { --violet:#4930bf; }
+#examDialog::backdrop { background:#080921b8; }
+.exam-top,.exam-actions { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.exam-actions { margin:20px 0 0; flex-wrap:wrap; }
+#examDialog h2 { margin:0; font-size:clamp(20px,4vw,26px); outline:none; }
+#examDialog button,.lesson-navigation button,#finalExam { min-height:44px; }
+#examDialog button { white-space:normal; }
+#examDialog .exam-close { font:24px/1 system-ui; width:44px; padding:0; }
+.exam-meta,.exam-score { color:var(--violet); font-weight:700; }
+.exam-meta { font-size:14px; }
+.exam-score { font-size:30px; margin:12px 0 0; }
+#examDialog progress { width:100%; height:9px; accent-color:var(--violet); margin:10px 0 16px; }
+.exam-topic { font-weight:650; }
+#examDialog pre,#examDialog code {
+  white-space:pre-wrap; overflow-wrap:anywhere; font:500 14px/1.5 ui-monospace,monospace;
+  color:inherit; background:none; padding:0; border:none;
+}
+#examDialog pre { background:var(--panel2); border-radius:12px; padding:14px; margin:10px 0 16px; }
+#examDialog fieldset { margin:0; padding:0; border:0; min-width:0; }
+#examDialog legend { font-weight:650; }
+#examDialog label { display:flex; align-items:center; gap:12px; padding:12px; border:1px solid var(--line); border-radius:12px; margin-top:10px; cursor:pointer; }
+#examDialog label:has(:checked),#examDialog label:hover { background:var(--panel2); border-color:var(--violet); }
+#examDialog label:focus-within { outline:2px solid var(--violet); }
+#examDialog label b { color:var(--violet); }
+#examDialog input { accent-color:var(--violet); flex:none; }
+#examDialog details { padding:12px 0; border-top:1px solid var(--line); }
+#examDialog summary { font-weight:650; cursor:pointer; }
+#examDialog .exam-primary,#screen-lesson #lessonExam,#finalExam:enabled { color:white; background:#573bd0; border-color:#573bd0; }
+#finalExam { width:100%; margin-top:16px; white-space:normal; }
+.lesson-navigation { flex-wrap:wrap; align-items:center; }
+#lessonExam[hidden] { display:none; }
+@media(max-width:600px) {
+  #lessonExam { order:-1; width:100%; }
+  #examDialog .exam-actions button { padding:10px; font-size:14px; }
+}
+#examDialog button:disabled,#finalExam:disabled { opacity:1; color:var(--text); background:var(--panel2); border-color:var(--line); cursor:not-allowed; }
+#examDialog progress { appearance:none; border:none; background:var(--panel2); border-radius:8px; overflow:hidden; }
+#examDialog progress::-webkit-progress-bar { background:var(--panel2); }
+#examDialog progress::-webkit-progress-value { background:var(--violet); }
+#examDialog progress::-moz-progress-bar { background:var(--violet); }
