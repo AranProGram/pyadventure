@@ -7,6 +7,11 @@
   const lessonTemplate = document.getElementById("lessonTemplate");
   const lessonView = document.importNode(lessonTemplate.content, true);
   const $ = id => document.getElementById(id) || lessonView.getElementById(id);
+  const account = window.PVAccount;
+  if (!window.PV_CLOUD || (!account && PV_CLOUD.enabled)) {
+    $("setupInfo").textContent = "No se pudo cargar el acceso. Recarga la página. / Reload to sign in.";
+    return;
+  }
   const todayKey = () => new Date().toISOString().slice(0,10);
 
   const STORE = {
@@ -53,7 +58,7 @@
     }
   }
   window.addEventListener("storage", event => {
-    if (event.key === STORE.prof && event.newValue !== event.oldValue) {
+    if (!account && event.key === STORE.prof && event.newValue !== event.oldValue) {
       setRoute(null, true);
       location.reload();
       return;
@@ -65,6 +70,22 @@
   function init(){
     applyTheme(state.settings.theme);
     applyLang(state.settings.lang);
+    if (account) {
+      showSetup();
+      const saved = profiles();
+      const current = loadJSON(STORE.prof);
+      if (current?.name && !findProfile(current.name)) {
+        saved.push({...current,suffix:current.suffix ?? originalSuffix(current.name)});
+      }
+      account.start(profile=>{
+        loadProfile(profile);
+        showScreen("screen-menu");
+        renderMenu();
+        syncRoute();
+        bootPythonInBackground();
+      }, saved);
+      return;
+    }
     // Decide which screen to show
     const profile = loadJSON(STORE.prof);
     if (profile && profile.name && loadProfile(profile)){
@@ -76,6 +97,15 @@
     }
     bootPythonInBackground();
   }
+
+  // Refresh from other devices when returning to the menu, without interrupting an exercise.
+  window.addEventListener("focus", async ()=>{
+    if (!account || !state.user || reviewer || !$("screen-menu").classList.contains("active")) return;
+    if (await account.queue() && !reviewer && $("screen-menu").classList.contains("active")) {
+      state.progress = loadJSON(STORE.prog) || state.progress;
+      renderMenu();
+    }
+  });
 
   function bootPythonInBackground(){
     window.PyRunner.boot().then(()=>{
@@ -183,7 +213,7 @@
   $("setupLegal") .addEventListener("change", setSetupStartEnabled);
   $("setupLang")  .addEventListener("change", e=>{ state.settings.lang = e.target.value; applyLang(state.settings.lang); saveSettings(state.settings); });
   $("setupTheme") .addEventListener("change", e=>{ state.settings.theme = e.target.value; applyTheme(state.settings.theme); saveSettings(state.settings); });
-  $("setupStart").addEventListener("click", ()=>{
+  if (!account) $("setupStart").addEventListener("click", ()=>{
     const name = $("setupName").value.trim().slice(0,24);
     const profile = findProfile(name) || {
       name,
@@ -218,12 +248,26 @@
     $("profileError").textContent = "";
     $("profileDisplay").textContent = $("profileName").value.trim() || state.user.name;
   };
-  $("profileForm").onsubmit = event => {
+  $("profileForm").onsubmit = async event => {
     event.preventDefault();
     const name = $("profileName").value.trim();
     if (!name) {
       $("profileError").textContent = tr("Escribe un nombre.", "Enter a name.");
       $("profileName").focus();
+      return;
+    }
+    if (account){
+      const button = $("profileForm").querySelector("button[type=submit]");
+      button.disabled = true;
+      try {
+        state.user = await account.sync({name,avatar:Number($("profileGrid").dataset.avatar)});
+        if (!reviewer) state.progress = loadJSON(STORE.prog) || {};
+        setRoute(null,true);
+        onMenu(false);
+        toast(window.t("profile.saved"));
+      } catch {
+        $("profileError").textContent = tr("No se pudo guardar. Vuelve a intentarlo.","Could not save. Try again.");
+      } finally { button.disabled = false; }
       return;
     }
     const existing = findProfile(name);
@@ -411,7 +455,12 @@
   });
   $("menuStart").addEventListener("click", ()=> openLesson(window.LESSONS[0].id));
   $("showModules").onclick = () => $("modulesDialog").showModal();
-  $("btnLogout").onclick = () => {
+  $("btnLogout").onclick = async () => {
+    if (account) {
+      if (!reviewer && !await account.queue() &&
+          !confirm(tr("Hay cambios locales sin sincronizar. ¿Cerrar sesión igualmente?", "Unsynced changes remain on this device. Sign out anyway?"))) return;
+      return account.logout();
+    }
     localStorage.removeItem(STORE.prof);
     setRoute(null, true);
     location.reload();
@@ -583,6 +632,7 @@
       const days = new Set(loadJSON(STORE.days) || []);
       days.add(localDay(when));
       saveJSON(STORE.days, [...days]);
+      if (account && !reviewer) account.queue();
     }
     const entries = state.history[id] || [];
     entries.unshift({kind, code, stdin, result: String(result || "").slice(0, 3000), when});
@@ -721,6 +771,7 @@
           state.progress._lastVisit.last = today;
         }
         saveJSON(STORE.prog, state.progress);
+        if (account && !reviewer) account.queue();
         toast(window.t("toast.xp",{xp:L.xp}));
         renderSidebar();
       } else {

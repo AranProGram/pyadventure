@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
 <script src="assets/preferences.js"></script>
 <link rel="stylesheet" href="assets/css/styles.css?v=lesson-template-1">
-<link rel="stylesheet" href="assets/css/experience.css?v=profile1">
+<link rel="stylesheet" href="assets/css/experience.css?v=otp1">
 <link rel="stylesheet" href="assets/css/legal.css">
 <link rel="stylesheet" href="assets/css/studio.css?v=brief2">
 <link rel="stylesheet" href="assets/css/review.css">
@@ -19,9 +19,28 @@
 <section id="screen-setup" class="screen active">
   <div class="setup-card">
     <div class="setup-logo"><span class="setup-mark" aria-hidden="true">Py</span> PyVenture</div>
-    <h1 data-i18n="setup.welcome">Bienvenido, futuro programador</h1>
-    <p class="muted" data-i18n="setup.tagline">Aprende Python ejecutando código real, directamente en tu navegador.</p>
+    <h1 id="setupTitle" data-i18n="setup.welcome">Bienvenido, futuro programador</h1>
+    <p id="setupInfo" class="muted" data-i18n="setup.tagline">Aprende Python ejecutando código real, directamente en tu navegador.</p>
 
+    <div id="authArea" hidden>
+      <form id="emailForm">
+        <div class="setup-field">
+          <label for="accountEmail" data-i18n="account.email">Correo electrónico</label>
+          <input id="accountEmail" type="email" autocomplete="email" required maxlength="254" placeholder="tu@ejemplo.com">
+        </div>
+        <div id="otpBox" class="setup-field" hidden>
+          <label for="accountCode" data-i18n="account.code">Código de verificación</label>
+          <input id="accountCode" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required disabled>
+          <button type="button" id="resendCode"></button>
+        </div>
+      </form>
+      <p role="status" id="authStatus"></p>
+    </div>
+    <div id="registration">
+      <div id="importBox" class="setup-field" hidden>
+        <label for="importProfile" data-i18n="account.import"></label>
+        <select id="importProfile"></select>
+      </div>
     <div class="setup-field">
       <label for="setupName" data-i18n="setup.username">¿Cómo te llamas?</label>
       <input id="setupName" type="text" maxlength="24" placeholder="Tu nombre" data-i18n-placeholder="setup.placeholder" autocomplete="off">
@@ -33,6 +52,7 @@
       <div id="avatarGrid" class="avatar-grid"></div>
     </div>
 
+    </div>
     <div class="setup-row">
       <div class="setup-field flex">
         <label for="setupLang" data-i18n="setup.language">Idioma</label>
@@ -55,6 +75,9 @@
       <span data-i18n="setup.legal">Acepto el <a href="legal/acuerdo.html" target="_blank">Acuerdo de Usuario</a> y los <a href="legal/terminos.html" target="_blank">Términos y Condiciones</a>.</span>
     </label>
 
+    <button id="sendCode" class="primary big" type="submit" form="emailForm" hidden></button>
+    <button id="changeEmail" data-i18n="account.change" hidden></button>
+    <button id="cancelAccount" data-i18n="profile.cancel" hidden></button>
     <button id="setupStart" class="primary big" disabled data-i18n="setup.start">Empezar a programar →</button>
   </div>
 </section>
@@ -152,7 +175,7 @@
       <div class="profile-edit">
         <label for="profileName" data-i18n="profile.name">Nombre</label>
         <input id="profileName" maxlength="24" autocomplete="off" required>
-        <small class="muted" data-i18n="profile.resume"></small>
+        <small id="profileHint" class="muted" data-i18n="profile.resume"></small>
         <p id="profileError" role="alert"></p>
         <div id="avatarLabel" data-i18n="setup.avatar">Elige tu avatar</div>
         <div class="avatar-grid" id="profileGrid" role="group" aria-labelledby="avatarLabel"></div>
@@ -266,16 +289,19 @@
 </template>
 
 <!-- ============= TOAST ============= -->
+<button id="syncRetry" hidden data-i18n="account.retry"></button>
 <div id="toast" class="toast"></div>
 
 <!-- ============= SCRIPTS ============= -->
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
-<script src="assets/i18n.js?v=profile1"></script>
+<script src="assets/i18n.js?v=otp1"></script>
 <script src="assets/avatars.js?v=2"></script>
 <script src="assets/lessons.js"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
 <script src="assets/runner.js"></script>
-<script src="assets/app.js?v=review1"></script>
+<script src="assets/cloud-config.js?v=otp1"></script>
+<script src="assets/cloud.js?v=otp1"></script>
+<script src="assets/app.js?v=otp1"></script>
 </body>
 </html>

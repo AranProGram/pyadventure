@@ -598,3 +598,18 @@ button:focus-visible, a:focus-visible, summary:focus-visible, textarea:focus-vis
   .practice p { font-size: 13px; margin: 2px 0 0; }
   .profile-buttons button.primary { padding-inline: 10px; font-size: 14px; }
 }
+
+#screen-setup [hidden], #syncRetry[hidden] { display: none; }
+#accountEmail, #accountCode {
+  width: 100%; padding: 12px; font-size: 16px;
+  color: var(--text); background: var(--panel2);
+  border: 1px solid var(--muted); border-radius: 10px;
+}
+#accountCode { letter-spacing: .24em; font-weight: 650; }
+#sendCode, #changeEmail, #cancelAccount { width: 100%; margin-top: 14px; }
+#authStatus { font-weight: 550; }
+#resendCode { margin-top: 10px; }
+#syncRetry {
+  position: fixed; bottom: 12px; left: 12px; z-index: 80;
+  background: #ffdd90; color: #281e0c; padding: 12px;
+}

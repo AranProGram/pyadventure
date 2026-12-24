@@ -16,7 +16,7 @@
   function bootPyodide(){
     if (bootPromise) return bootPromise;
     bootPromise = (async () => {
-      const py = await window.loadPyodide({
+      const py = await globalThis.loadPyodide({
         indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
       });
       // Shared helpers injectable into every per-check namespace
@@ -133,5 +133,5 @@ except Exception as _cerr:
     return { ok, detail: ok ? "OK" : (lines.find(line => /^FAIL:(error_usuario|setup|check)\b/.test(line)) || last) };
   }
 
-  window.PyRunner = { run, runCheck, boot: bootPyodide };
+  globalThis.PyRunner = { run, runCheck, boot: bootPyodide };
 })();
