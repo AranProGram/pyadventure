@@ -1,30 +1,61 @@
-<!DOCTYPE html>
-<html lang="es" data-theme="dark"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Términos y Condiciones · PyVenture</title>
-<link rel="stylesheet" href="../assets/css/styles.css">
-<style>main{max-width:780px;margin:40px auto;padding:20px 28px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-h1{color:var(--accent)}h2{color:var(--accent2);margin-top:24px}</style>
-</head><body><main>
-<h1>Términos y Condiciones</h1>
-<p class="muted">Versión corta para que sepas qué aceptas.</p>
-
-<h2>1. Edad mínima</h2><p>Recomendado para mayores de 12 años.</p>
-
-<h2>2. Coste</h2><p>El servicio es <b>gratuito</b> y pretendemos que siga siéndolo.</p>
-
-<h2>3. Servicio técnico</h2>
-<p>PyVenture funciona gracias a:</p>
-<ul>
-  <li><b>Pyodide</b> (Mozilla) — Python en el navegador, ~15 MB.</li>
-  <li><b>jsDelivr</b> o <b>GitHub Pages</b> — distribución del contenido.</li>
-</ul>
-
-<h2>4. Marcas</h2><p>Python es marca registrada de la PSF. Pyodide es proyecto de Mozilla. No tenemos relación comercial con ellos.</p>
-
-<h2>5. Aviso sobre contenido generado por IA</h2><p>El contenido del curso está escrito por el autor y revisado manualmente. La burbuja "Pregunta a la IA" abre Genspark en una pestaña nueva; las respuestas que recibas allí están sujetas a sus propios términos, no a los nuestros.</p>
-
-<h2>6. Terminación</h2><p>Puedes dejar de usar PyVenture en cualquier momento: sólo cierra la pestaña o pulsa <i>Borrar progreso</i> en el menú principal.</p>
-
-<p style="margin-top:30px">← <a href="../index.html">Volver a PyVenture</a></p>
-</main></body></html>
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Términos · PyVenture</title>
+  <script src="../assets/preferences.js"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/experience.css">
+  <link rel="stylesheet" href="../assets/css/legal.css">
+  <script src="../assets/legal-portal.js" defer></script>
+</head>
+<body class="legal-body">
+  <header class="legal-header">
+    <a class="legal-brand" href="../index.html">PyVenture</a>
+    <div class="legal-controls">
+      <button id="legalLang" type="button">English</button>
+      <button id="legalTheme" type="button">Tema claro</button>
+    </div>
+  </header>
+  <main class="legal-main">
+    <nav class="legal-nav" aria-label="Información">
+      <a href="acuerdo.html" data-es="Acuerdo" data-en="Agreement">Acuerdo</a>
+      <a href="terminos.html" aria-current="page" data-es="Términos" data-en="Terms">Términos</a>
+      <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+      <a href="contacto.html" data-es="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+    <section data-language="es">
+      <h1>Términos y condiciones</h1>
+      <h2>1. Servicio educativo</h2>
+      <p>PyVenture es un curso interactivo de Python de uso gratuito. Las explicaciones y comprobaciones sirven para practicar y pueden contener errores o cambiar con las actualizaciones.</p>
+      <h2>2. Uso responsable</h2>
+      <p>Utiliza el entorno para aprender y probar tus propios ejercicios. Respeta los derechos de otras personas y las condiciones de los servicios externos que visites.</p>
+      <h2>3. Materiales y marcas</h2>
+      <p>Los materiales del curso y sus elementos visuales pertenecen a sus respectivos titulares. Para usos fuera del aprendizaje personal, consulta al responsable mediante la página de contacto. Python y las demás marcas pertenecen a sus titulares.</p>
+      <h2>4. Servicios externos</h2>
+      <p>El curso carga Pyodide mediante jsDelivr y se aloja en GitHub Pages. El enlace «Pregunta a la IA» abre un servicio externo de Genspark. Cada proveedor aplica sus propias condiciones y políticas.</p>
+      <h2>5. Disponibilidad y progreso</h2>
+      <p>La disponibilidad depende del navegador y de los proveedores. El progreso se guarda localmente y puede perderse al borrar los datos del navegador. Estas condiciones no limitan los derechos que te reconozca la legislación aplicable.</p>
+      <h2>6. Cambios y consultas</h2>
+      <p>Las condiciones pueden actualizarse en esta página. Para comunicar una duda o un error, visita <a href="contacto.html">Contacto</a>.</p>
+    </section>
+    <section data-language="en" hidden>
+      <h1>Terms and conditions</h1>
+      <h2>1. Educational service</h2>
+      <p>PyVenture is a free interactive Python course. Explanations and checks are for practice and may contain errors or change with updates.</p>
+      <h2>2. Responsible use</h2>
+      <p>Use the environment to learn and test your own exercises. Respect other people's rights and the terms of external services you visit.</p>
+      <h2>3. Materials and trademarks</h2>
+      <p>Course materials and visual elements belong to their respective owners. For uses beyond personal learning, contact the project. Python and other trademarks belong to their owners.</p>
+      <h2>4. External services</h2>
+      <p>The course loads Pyodide through jsDelivr and is hosted on GitHub Pages. “Ask AI” opens an external Genspark service. Each provider has its own terms and policies.</p>
+      <h2>5. Availability and progress</h2>
+      <p>Availability depends on your browser and providers. Progress is stored locally and may be lost when browser data is cleared. These terms do not limit rights granted by applicable law.</p>
+      <h2>6. Changes and questions</h2>
+      <p>These terms may be updated on this page. Visit <a href="contacto.html">Contact</a> to report a question or issue.</p>
+    </section>
+    <a class="back-course" href="../index.html" data-es="← Volver a PyVenture" data-en="← Back to PyVenture">← Volver a PyVenture</a>
+  </main>
+</body>
+</html>
