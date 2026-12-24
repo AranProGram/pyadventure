@@ -7,7 +7,7 @@
 <meta name="description" content="Curso interactivo de Python en el navegador. Ejecuta código real, gana XP y completa retos.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
 <script src="assets/preferences.js"></script>
-<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/styles.css?v=lesson-template-1">
 <link rel="stylesheet" href="assets/css/experience.css">
 <link rel="stylesheet" href="assets/css/legal.css">
 </head>
@@ -131,6 +131,7 @@
 </section>
 
 <!-- ============= LESSON SCREEN ============= -->
+<template id="lessonTemplate">
 <section id="screen-lesson" class="screen app-grid">
   <button id="sidebarBackdrop" class="sidebar-backdrop" aria-label="Cerrar / Close"></button>
   <aside id="sidebar" class="sidebar">
@@ -215,6 +216,8 @@
   <span class="chat-text" data-i18n="chat.ask">Pregunta a la IA</span>
 </a>
 
+</template>
+
 <!-- ============= TOAST ============= -->
 <div id="toast" class="toast"></div>
 
@@ -226,6 +229,6 @@
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
 <script src="assets/runner.js"></script>
-<script src="assets/app.js"></script>
+<script src="assets/app.js?v=lesson-template-1"></script>
 </body>
 </html>

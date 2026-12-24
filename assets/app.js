@@ -3,7 +3,10 @@
    Manages: setup, menu, lesson screen, theme/lang toggles, profile, progress
    ============================================================================= */
 (function(){
-  const $ = id => document.getElementById(id);
+  // Keep the editor and its event handlers outside the page until a lesson opens.
+  const lessonTemplate = document.getElementById("lessonTemplate");
+  const lessonView = document.importNode(lessonTemplate.content, true);
+  const $ = id => document.getElementById(id) || lessonView.getElementById(id);
   const todayKey = () => new Date().toISOString().slice(0,10);
 
   const STORE = {
@@ -76,11 +79,11 @@
 
   function bootPythonInBackground(){
     window.PyRunner.boot().then(()=>{
-      const els = document.querySelectorAll("#pyStatus");
-      els.forEach(e=>{ e.textContent = window.t ? window.t("pyStatus.ready") : "✅ Python listo"; e.classList.add("ok"); });
+      $("pyStatus").textContent = window.t("pyStatus.ready");
+      $("pyStatus").classList.add("ok");
     }).catch(err=>{
-      const els = document.querySelectorAll("#pyStatus");
-      els.forEach(e=>{ e.textContent = (window.t ? window.t("pyStatus.error") : "❌ Python error") + ": " + (err.message || err); e.classList.remove("ok"); });
+      $("pyStatus").textContent = window.t("pyStatus.error") + ": " + (err.message || err);
+      $("pyStatus").classList.remove("ok");
     });
   }
 
@@ -648,6 +651,12 @@
   /* ---------------------- UTILS ---------------------- */
   function showScreen(id){
     document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    if (id === "screen-lesson" && !$("screen-lesson").isConnected) {
+      lessonTemplate.after(lessonView);
+      applyLang(state.settings.lang);
+    } else if (id !== "screen-lesson" && $("screen-lesson").isConnected) {
+      lessonView.append($("screen-lesson"), $("chatBubble"));
+    }
     $(id).classList.add("active");
     window.scrollTo(0,0);
   }
