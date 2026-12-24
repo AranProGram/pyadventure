@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="assets/css/styles.css?v=lesson-template-1">
 <link rel="stylesheet" href="assets/css/experience.css?v=2">
 <link rel="stylesheet" href="assets/css/legal.css">
+<link rel="stylesheet" href="assets/css/studio.css">
 </head>
 <body>
 
@@ -135,6 +136,7 @@
 <section id="screen-lesson" class="screen app-grid">
   <button id="sidebarBackdrop" class="sidebar-backdrop" aria-label="Cerrar / Close"></button>
   <aside id="sidebar" class="sidebar">
+    <div class="studio-brand"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>PyVenture</div>
     <button id="btnMenu" class="sidebar-menu" title="Cerrar / Close" aria-label="Cerrar / Close">×</button>
     <div class="user-chip mini">
       <img id="lessonAvatar" alt="" width="32" height="32">
@@ -157,51 +159,51 @@
       <div class="top-actions">
         <button id="btnSidebarMobile" class="ghost mobile-lessons" aria-controls="sidebar" aria-expanded="false" data-i18n="journey.lessons">Lecciones</button>
         <button id="btnMenu2" class="ghost" data-i18n="lesson.back_menu">← Menú</button>
-        <button id="btnLang2" class="ghost" title="Idioma" data-i18n-title="ui.language">🌐</button>
-        <button id="btnTheme2" class="ghost" title="Tema" data-i18n-title="ui.theme">🌓</button>
+        <button id="btnLang2" class="ghost" title="Idioma" data-i18n-title="ui.language"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h18M12 3a9 9 0 1 0 .01 0M12 3c-6 6-6 12 0 18 6-6 6-12 0-18"/></svg></button>
+        <button id="btnTheme2" class="ghost" title="Tema" data-i18n-title="ui.theme"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 3v18M15 5v14m3-12v10"/></svg></button>
       </div>
     </div>
 
     <div class="content">
       <div class="pane theory-pane">
-        <h3>📘 <span data-i18n="lesson.explanation">Explicación de esta lección</span></h3>
+        <h3><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg> <span data-i18n="lesson.explanation">Explicación de esta lección</span></h3>
         <div class="lesson-brief"><div class="eyebrow-label" data-i18n="journey.idea">IDEA CLAVE</div><p id="lessonNote"></p></div>
         <div id="theory" class="theory"></div>
-        <div id="exerciseBox" class="exercise-box"></div>
-        <div class="lesson-navigation">
-          <button id="prevLesson" class="ghost" data-i18n="journey.previous">← Anterior</button>
-          <button id="nextLesson" class="ghost" data-i18n="journey.next">Siguiente →</button>
-        </div>
+        <div class="practice"><div id="exerciseBox" class="exercise-box"></div><div class="hint-inline" id="hintInline" style="display:none"></div><div class="help-tools"><button id="hintBtn" class="ghost"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg> <span data-i18n="lesson.hint">Pista</span></button>
+          <button id="solBtn" class="ghost"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12M12 9a3 3 0 1 0 .01 0"/></svg> <span data-i18n="lesson.solution">Ver solución</span></button></div></div>
+
       </div>
 
       <div class="pane code-pane">
         <div class="code-head">
-          <h3>⌨️ <span data-i18n="lesson.editor">Tu código</span> <span class="muted small" data-i18n="lesson.from_scratch">(escríbelo desde cero)</span></h3>
-          <div class="hint-inline" id="hintInline" style="display:none"></div>
+          <h3 id="editorLabel"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg> <span data-i18n="lesson.editor">Tu código</span></h3><button id="resetBtn" class="ghost"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg> <span data-i18n="lesson.reset_code">Reiniciar</span></button>
+
         </div>
-        <textarea id="code" class="code" spellcheck="false" placeholder="# Escribe tu código aquí..."></textarea>
+        <textarea aria-labelledby="editorLabel" autocapitalize="off" autocorrect="off" id="code" class="code" spellcheck="false" placeholder="# Escribe tu código aquí..."></textarea>
         <div id="stdinBox" class="stdin-box" hidden>
           <label for="stdin" data-i18n="lesson.input_values">Valores para input() (uno por línea)</label>
           <textarea id="stdin" rows="2" spellcheck="false" placeholder="Ejemplo: 18" data-i18n-placeholder="lesson.input_example"></textarea>
         </div>
         <div class="editor-bar">
-          <button id="runBtn" class="primary">▶ <span data-i18n="lesson.run">Ejecutar</span></button>
-          <button id="checkBtn">✅ <span data-i18n="lesson.check">Comprobar</span></button>
-          <button id="hintBtn" class="ghost">💡 <span data-i18n="lesson.hint">Pista</span></button>
-          <button id="solBtn" class="ghost">👁 <span data-i18n="lesson.solution">Ver solución</span></button>
-          <button id="resetBtn" class="ghost">↺ <span data-i18n="lesson.reset_code">Reiniciar</span></button>
+          <button id="runBtn" class="primary"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg> <span data-i18n="lesson.run">Ejecutar</span></button>
+          <button id="checkBtn"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M8 12l3 3 5-6"/></svg> <span data-i18n="lesson.check">Comprobar</span></button>
+
           <span class="spacer"></span>
-          <span class="pill">⌘ + Enter</span>
+          <span class="pill">Ctrl / ⌘ ↵</span>
         </div>
-        <div class="output-head"><h3>📤 <span data-i18n="lesson.output">Salida</span></h3><span id="pyStatus" class="status">⏳ Cargando Python…</span></div>
-        <pre id="output" class="out">Pulsa ▶ Ejecutar para lanzar tu código.</pre>
+        <div class="output-head"><h3><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h7"/></svg> <span data-i18n="lesson.output">Salida</span></h3><span id="pyStatus" class="status">⏳ Cargando Python…</span></div>
+        <pre aria-live="polite" id="output" class="out">Pulsa ▶ Ejecutar para lanzar tu código.</pre>
         <div id="checkBar" class="checks" style="display:none"></div>
         <details class="work-history">
-          <summary data-i18n="history.title">Historial de trabajo</summary>
+          <summary><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg> <span data-i18n="history.title">Historial de trabajo</span></summary>
           <p class="muted" data-i18n="history.note">Últimas 10 ejecuciones o comprobaciones de esta lección, guardadas en este navegador.</p>
           <div id="historyList"></div>
         </details>
       </div>
+      <div class="lesson-navigation">
+          <button id="prevLesson" class="ghost" data-i18n="journey.previous">← Anterior</button>
+          <button id="nextLesson" class="ghost" data-i18n="journey.next">Siguiente →</button>
+        </div>
     </div>
   </main>
 </section>
@@ -212,7 +214,7 @@
    target="_blank"
    rel="noopener"
    title="Pregunta a la IA" data-i18n-title="chat.ask">
-  <span class="chat-icon">💬</span>
+  <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 18a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4zM7 9h10M7 13h6"/></svg>
   <span class="chat-text" data-i18n="chat.ask">Pregunta a la IA</span>
 </a>
 
@@ -223,12 +225,12 @@
 
 <!-- ============= SCRIPTS ============= -->
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
-<script src="assets/i18n.js"></script>
+<script src="assets/i18n.js?v=studio1"></script>
 <script src="assets/avatars.js?v=2"></script>
 <script src="assets/lessons.js"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
 <script src="assets/runner.js"></script>
-<script src="assets/app.js?v=lesson-template-1"></script>
+<script src="assets/app.js?v=studio1"></script>
 </body>
 </html>
