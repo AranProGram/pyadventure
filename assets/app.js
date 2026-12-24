@@ -7,7 +7,7 @@
   const todayKey = () => new Date().toISOString().slice(0,10);
 
   const STORE = {
-    user:   "pv_user",
+    legacyOwner: "pv_legacy_owner",
     prof:   "pv_profile",
     prog:   "pv_progress",
     drafts: "pv_drafts",
@@ -49,6 +49,11 @@
     }
   }
   window.addEventListener("storage", event => {
+    if (event.key === STORE.prof && event.newValue !== event.oldValue) {
+      setRoute(null, true);
+      location.reload();
+      return;
+    }
     if (event.key === STORE.settings) syncPreferences();
   });
 
@@ -56,19 +61,10 @@
   function init(){
     applyTheme(state.settings.theme);
     applyLang(state.settings.lang);
-    state.progress = loadJSON(STORE.prog) || {};
-    state.drafts = loadJSON(STORE.drafts) || {};
-    state.history = loadJSON(STORE.history) || {};
-    // Los borradores anteriores siguen disponibles como primera copia recuperada.
-    for (const [id, draft] of Object.entries(state.drafts)) {
-      if (!state.history[id] && draft && typeof draft.code === "string") {
-        state.history[id] = [{kind:"legacy", code:draft.code, stdin:draft.stdin || "", when:null}];
-      }
-    }
     // Decide which screen to show
     const profile = loadJSON(STORE.prof);
     if (profile && profile.name){
-      state.user = profile;
+      loadProfile(profile);
       showScreen("screen-menu");
       renderMenu();
       syncRoute();
@@ -98,6 +94,26 @@
   }
 
   /* ---------------------- SETUP ---------------------- */
+  function loadProfile(profile){
+    state.user = profile;
+    // Keep existing unscoped data with its original local profile.
+    const name = profile.name.trim().toLowerCase();
+    const legacyOwner = loadJSON(STORE.legacyOwner);
+    if (!legacyOwner) saveJSON(STORE.legacyOwner, name);
+    const suffix = legacyOwner && legacyOwner !== name ? ":" + name : "";
+    STORE.prog = "pv_progress" + suffix;
+    STORE.drafts = "pv_drafts" + suffix;
+    STORE.history = "pv_work_history" + suffix;
+    state.progress = loadJSON(STORE.prog) || {};
+    state.drafts = loadJSON(STORE.drafts) || {};
+    state.history = loadJSON(STORE.history) || {};
+    // Los borradores anteriores siguen disponibles como primera copia recuperada.
+    for (const [id, draft] of Object.entries(state.drafts)) {
+      if (!state.history[id] && draft && typeof draft.code === "string") {
+        state.history[id] = [{kind:"legacy", code:draft.code, stdin:draft.stdin || "", when:null}];
+      }
+    }
+  }
   function showSetup(){
     showScreen("screen-setup");
     renderAvatarGrid();
@@ -137,7 +153,7 @@
       avatar: state.pickedAvatar||0,
       joined: todayKey(),
     };
-    state.user = profile;
+    loadProfile(profile);
     saveJSON(STORE.prof, profile);
     toast(window.t("toast.welcome", {name:profile.name}));
     showScreen("screen-menu");
@@ -226,20 +242,12 @@
     else toast(tr("🎉 ¡Has terminado todos los módulos!", "🎉 You completed every module!"));
   });
   $("menuStart").addEventListener("click", ()=> openLesson(window.LESSONS[0].id));
-  $("btnReset").addEventListener("click", ()=>{
-    if (confirm(window.t("confirm.reset"))){
-      localStorage.removeItem(STORE.prof);
-      localStorage.removeItem(STORE.prog);
-      localStorage.removeItem(STORE.drafts);
-      localStorage.removeItem(STORE.history);
-      state.user = null; state.progress = {}; state.drafts = {}; state.history = {};
-      setRoute(null, true);
-      $("setupName").value = "";
-      $("setupLegal").checked = false;
-      showSetup();
-      toast(window.t("toast.reset_done"));
-    }
-  });
+  $("showModules").onclick = () => $("modulesDialog").showModal();
+  $("btnLogout").onclick = () => {
+    localStorage.removeItem(STORE.prof);
+    setRoute(null, true);
+    location.reload();
+  };
   $("btnLang").addEventListener("click",  ()=>toggleLang());
   $("btnTheme").addEventListener("click", ()=>toggleTheme());
   $("btnLang2") && ($("btnLang2").onclick = ()=>toggleLang());
@@ -280,6 +288,7 @@
     state.progress = loadJSON(STORE.prog) || {};
     $("screen-lesson").classList.remove("show-sidebar");
     $("btnSidebarMobile").setAttribute("aria-expanded", "false");
+    $("modulesDialog").close();
     showScreen("screen-lesson");
     renderLesson(id);
     if (updateRoute) setRoute(id);
@@ -647,6 +656,9 @@
   }
   function applyLang(l){
     window.applyI18n(l);
+    $("langCode").textContent = l.toUpperCase();
+    $("btnLang").setAttribute("aria-label", window.t("ui.language") + " · " + l.toUpperCase());
+    $("modulesDialog").querySelector("button").setAttribute("aria-label", window.t("ui.close"));
   }
   function toast(msg){
     const t = $("toast");
