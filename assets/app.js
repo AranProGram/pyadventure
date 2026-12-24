@@ -11,10 +11,11 @@
     prof:   "pv_profile",
     prog:   "pv_progress",
     drafts: "pv_drafts",
+    history: "pv_work_history",
     settings:"pv_settings",
   };
 
-  function saveSettings(s){ localStorage.setItem(STORE.settings, JSON.stringify(s)); }
+  function saveSettings(s){ try { localStorage.setItem(STORE.settings, JSON.stringify(s)); } catch { toast(tr("No se pudieron guardar las preferencias.", "Could not save preferences.")); } }
   function loadSettings(){
     try{ return JSON.parse(localStorage.getItem(STORE.settings)||"{}") || {}; }
     catch{ return {}; }
@@ -25,9 +26,31 @@
     user: null,
     progress: {},
     drafts: {},
+    history: {},
+    busy: false,
     currentLessonId: null,
     showLessonList: true,
   };
+
+  let pendingPreferences = false;
+  function syncPreferences(){
+    if (state.busy) { pendingPreferences = true; return; }
+    pendingPreferences = false;
+    if (state.currentLessonId) saveCurrentDraft();
+    state.settings = Object.assign({theme:"dark", lang:"es"}, loadSettings());
+    applyTheme(state.settings.theme);
+    applyLang(state.settings.lang);
+    if (state.user) {
+      renderMenu();
+      if (state.currentLessonId) renderLesson(state.currentLessonId);
+    } else {
+      $("setupLang").value = state.settings.lang;
+      $("setupTheme").value = state.settings.theme;
+    }
+  }
+  window.addEventListener("storage", event => {
+    if (event.key === STORE.settings) syncPreferences();
+  });
 
   /* ---------------------- BOOT ---------------------- */
   function init(){
@@ -35,12 +58,20 @@
     applyLang(state.settings.lang);
     state.progress = loadJSON(STORE.prog) || {};
     state.drafts = loadJSON(STORE.drafts) || {};
+    state.history = loadJSON(STORE.history) || {};
+    // Los borradores anteriores siguen disponibles como primera copia recuperada.
+    for (const [id, draft] of Object.entries(state.drafts)) {
+      if (!state.history[id] && draft && typeof draft.code === "string") {
+        state.history[id] = [{kind:"legacy", code:draft.code, stdin:draft.stdin || "", when:null}];
+      }
+    }
     // Decide which screen to show
     const profile = loadJSON(STORE.prof);
     if (profile && profile.name){
       state.user = profile;
       showScreen("screen-menu");
       renderMenu();
+      syncRoute();
     } else {
       showSetup();
     }
@@ -58,7 +89,13 @@
   }
 
   function loadJSON(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch{ return null; } }
-  function saveJSON(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function saveJSON(k,v){
+    try { localStorage.setItem(k, JSON.stringify(v)); return true; }
+    catch {
+      toast(tr("No hay espacio para guardar los datos locales.", "Could not save local data."));
+      return false;
+    }
+  }
 
   /* ---------------------- SETUP ---------------------- */
   function showSetup(){
@@ -105,6 +142,7 @@
     toast(window.t("toast.welcome", {name:profile.name}));
     showScreen("screen-menu");
     renderMenu();
+    syncRoute();
     bootPythonInBackground();
   });
 
@@ -117,6 +155,11 @@
     $("menuLevel").textContent = 1 + Math.floor(allXP / 100);
     renderModulesGrid();
   }
+  function tr(es, en){ return state.settings.lang === "en" ? en : es; }
+  function isUnlocked(id){
+    const index = window.LESSONS.findIndex(L => L.id === id);
+    return index >= 0 && (state.progress[id]?.done || window.LESSONS.slice(0, index).every(L => state.progress[L.id]?.done));
+  }
   function renderModulesGrid(){
     const grid = $("modulesGrid");
     grid.replaceChildren();
@@ -126,45 +169,49 @@
     $("menuProgressFill").style.width = (100 * done / window.LESSONS.length) + "%";
     window.MODULES.forEach((mod, index) => {
       const completed = mod.lessons.filter(L => state.progress[L.id]?.done).length;
-      const card = document.createElement("details");
-      card.className = "module-card";
-      const head = document.createElement("summary");
+      const available = mod.lessons.filter(L => isUnlocked(L.id));
+      const card = document.createElement(available.length ? "details" : "div");
+      card.className = "module-card" + (available.length ? "" : " locked");
+      const head = document.createElement(available.length ? "summary" : "div");
       head.className = "module-summary";
       const icon = document.createElement("span");
       icon.className = "module-icon";
-      icon.textContent = mod.icon;
+      icon.textContent = available.length ? mod.icon : "🔒";
       const label = document.createElement("span");
       label.className = "module-label";
       const number = document.createElement("small");
       number.textContent = window.t("ui.module") + " " + String(index + 1).padStart(2, "0");
       const title = document.createElement("strong");
-      title.textContent = lang === "en" ? mod.titleEn : mod.title;
+      title.textContent = available.length ? (lang === "en" ? mod.titleEn : mod.title) : tr("Bloqueado", "Locked");
       label.append(number, title);
       const badge = document.createElement("span");
       badge.className = "badge";
       badge.textContent = completed + " / " + mod.lessons.length;
       head.append(icon, label, badge);
-      const desc = document.createElement("p");
-      desc.className = "m-desc";
-      desc.textContent = lang === "en" ? mod.descEn : mod.desc;
-      const list = document.createElement("div");
-      list.className = "module-lessons";
-      mod.lessons.forEach((L, lessonIndex) => {
-        const button = document.createElement("button");
-        button.className = "module-lesson";
-        const marker = document.createElement("span");
-        marker.className = "lesson-marker";
-        marker.textContent = state.progress[L.id]?.done ? "✓" : String(lessonIndex + 1).padStart(2, "0");
-        const name = document.createElement("span");
-        name.textContent = lang === "en" ? L.titleEn : L.title;
-        const arrow = document.createElement("span");
-        arrow.className = "lesson-arrow";
-        arrow.textContent = "↗";
-        button.append(marker, name, arrow);
-        button.addEventListener("click", () => openLesson(L.id));
-        list.append(button);
-      });
-      card.append(head, desc, list);
+      card.append(head);
+      if (available.length) {
+        const desc = document.createElement("p");
+        desc.className = "m-desc";
+        desc.textContent = lang === "en" ? mod.descEn : mod.desc;
+        const list = document.createElement("div");
+        list.className = "module-lessons";
+        available.forEach(L => {
+          const button = document.createElement("button");
+          button.className = "module-lesson";
+          const marker = document.createElement("span");
+          marker.className = "lesson-marker";
+          marker.textContent = state.progress[L.id]?.done ? "✓" : String(mod.lessons.indexOf(L) + 1).padStart(2, "0");
+          const name = document.createElement("span");
+          name.textContent = lang === "en" ? L.titleEn : L.title;
+          const arrow = document.createElement("span");
+          arrow.className = "lesson-arrow";
+          arrow.textContent = state.progress[L.id]?.done ? tr("Repasar ↗", "Review ↗") : "↗";
+          button.append(marker, name, arrow);
+          button.addEventListener("click", () => openLesson(L.id));
+          list.append(button);
+        });
+        card.append(desc, list);
+      }
       grid.append(card);
     });
   }
@@ -176,14 +223,19 @@
   $("menuContinue").addEventListener("click", ()=>{
     const next = pickNextLesson();
     if (next) openLesson(next.id);
-    else toast("🎉 ¡Has terminado todos los módulos!");
+    else toast(tr("🎉 ¡Has terminado todos los módulos!", "🎉 You completed every module!"));
   });
   $("menuStart").addEventListener("click", ()=> openLesson(window.LESSONS[0].id));
   $("btnReset").addEventListener("click", ()=>{
     if (confirm(window.t("confirm.reset"))){
       localStorage.removeItem(STORE.prof);
       localStorage.removeItem(STORE.prog);
-      state.user = null; state.progress = {};
+      localStorage.removeItem(STORE.drafts);
+      localStorage.removeItem(STORE.history);
+      state.user = null; state.progress = {}; state.drafts = {}; state.history = {};
+      setRoute(null, true);
+      $("setupName").value = "";
+      $("setupLegal").checked = false;
       showSetup();
       toast(window.t("toast.reset_done"));
     }
@@ -194,6 +246,7 @@
   $("btnTheme2")&& ($("btnTheme2").onclick= ()=>toggleTheme());
 
   function toggleLang(){
+    if (state.busy) return;
     state.settings.lang = state.settings.lang === "es" ? "en" : "es";
     applyLang(state.settings.lang); saveSettings(state.settings);
     renderMenu();
@@ -215,13 +268,37 @@
   }
 
   /* ---------------------- LESSON ---------------------- */
-  function openLesson(id){
+  function setRoute(id, replace = false){
+    const url = id ? "#leccion/" + encodeURIComponent(id) : location.pathname + location.search;
+    if (replace) history.replaceState(null, "", url);
+    else if (location.hash !== (id ? "#leccion/" + encodeURIComponent(id) : "")) history.pushState(null, "", url);
+  }
+  function openLesson(id, updateRoute = true){
+    if (state.busy || !state.user || !isUnlocked(id)) return;
+    if (state.currentLessonId) saveCurrentDraft();
     state.currentLessonId = id;
     state.progress = loadJSON(STORE.prog) || {};
+    $("screen-lesson").classList.remove("show-sidebar");
+    $("btnSidebarMobile").setAttribute("aria-expanded", "false");
     showScreen("screen-lesson");
-    renderSidebar();
     renderLesson(id);
+    if (updateRoute) setRoute(id);
   }
+  function syncRoute(){
+    if (!state.user) return;
+    const match = location.hash.match(/^#leccion\/([^/]+)$/);
+    let id = "";
+    try { id = match ? decodeURIComponent(match[1]) : ""; } catch {}
+    if (state.busy) { if (state.currentLessonId) setRoute(state.currentLessonId, true); return; }
+    if (id && isUnlocked(id)) {
+      if (state.currentLessonId !== id) openLesson(id, false);
+    } else {
+      if (location.hash) setRoute(null, true);
+      if (state.currentLessonId) onMenu(false);
+    }
+  }
+  window.addEventListener("popstate", syncRoute);
+  window.addEventListener("hashchange", syncRoute);
 
   function renderSidebar(){
     const list = $("lessonList");
@@ -230,13 +307,15 @@
     $("btnToggleLessons").textContent = window.t(state.showLessonList ? "lesson.hide_lessons" : "lesson.show_lessons");
     const lang = state.settings.lang;
     window.MODULES.forEach((mod, index) => {
+      const available = mod.lessons.filter(L => isUnlocked(L.id));
+      if (!available.length) return;
       const group = document.createElement("details");
       group.className = "sidebar-group";
       group.open = mod.lessons.some(L => L.id === state.currentLessonId);
       const heading = document.createElement("summary");
       heading.textContent = String(index + 1).padStart(2, "0") + " · " + (lang === "en" ? mod.titleEn : mod.title);
       group.append(heading);
-      mod.lessons.forEach(L => {
+      available.forEach(L => {
         const button = document.createElement("button");
         button.className = "lesson-item" + (L.id === state.currentLessonId ? " active" : "") + (state.progress[L.id]?.done ? " done" : "");
         if (L.id === state.currentLessonId) button.setAttribute("aria-current", "step");
@@ -285,9 +364,20 @@
       ], {duration:320, easing:"ease-out"});
     }
     $("prevLesson").disabled = index === 0;
-    $("nextLesson").disabled = index === window.LESSONS.length - 1;
+    $("nextLesson").disabled = index === window.LESSONS.length - 1 || !isUnlocked(window.LESSONS[index + 1]?.id);
+    renderHistory(id);
     $("theory").innerHTML = lang === "en" ? (L.theoryEn || L.theory || "") : (L.theory || "");
-    $("exerciseBox").innerHTML = lang === "en" ? (L.exerciseEn || L.exercise || "") : (L.exercise || "");
+    const english = window.LESSON_ENGLISH[L.id];
+    if (lang === "en" && english) {
+      const heading = document.createElement("div");
+      heading.className = "ex-title";
+      heading.textContent = L.exam ? "🎯 Exam" : "🎯 Challenge";
+      const instructions = document.createElement("p");
+      instructions.textContent = english[0];
+      $("exerciseBox").replaceChildren(heading, instructions);
+    } else {
+      $("exerciseBox").innerHTML = L.exercise || "";
+    }
     const draft = state.drafts[id];
     $("code").value = draft?.code ?? ((lang === "en" ? L.starterEn : L.starter) || L.starter || "");
     $("stdin").value = draft?.stdin || "";
@@ -299,6 +389,78 @@
     $("checkBar").innerHTML = "";
     $("hintInline").style.display = "none";
     renderSidebar();
+  }
+
+  function recordWork(id, kind, code, stdin, result){
+    const entries = state.history[id] || [];
+    entries.unshift({kind, code, stdin, result: String(result || "").slice(0, 3000), when: Date.now()});
+    state.history[id] = entries.slice(0, 10);
+    try { saveJSON(STORE.history, state.history); }
+    catch { toast(tr("No se pudo guardar el historial local.", "Could not save local history.")); }
+    if (state.currentLessonId === id) renderHistory(id);
+  }
+  function renderHistory(id){
+    const list = $("historyList");
+    list.replaceChildren();
+    const entries = state.history[id] || [];
+    if (!entries.length) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = tr("Ejecuta o comprueba código para guardar una copia aquí.", "Run or check code to save a copy here.");
+      list.append(empty);
+      return;
+    }
+    entries.forEach(entry => {
+      const item = document.createElement("details");
+      item.className = "history-entry";
+      const head = document.createElement("summary");
+      const kind = entry.kind === "check" ? tr("Comprobación", "Check") :
+        entry.kind === "run" ? tr("Ejecución", "Run") :
+        entry.kind === "legacy" ? tr("Borrador recuperado", "Recovered draft") : tr("Borrador", "Draft");
+      const date = entry.when ? new Date(entry.when).toLocaleString(state.settings.lang === "en" ? "en" : "es") : "";
+      head.textContent = kind + (date ? " · " + date : "");
+      const code = document.createElement("pre");
+      code.textContent = entry.code || "";
+      const result = document.createElement("pre");
+      result.textContent = entry.result || "";
+      result.hidden = !entry.result;
+      const inputs = document.createElement("p");
+      inputs.textContent = entry.stdin ? "input(): " + entry.stdin : "";
+      inputs.hidden = !entry.stdin;
+      const restore = document.createElement("button");
+      restore.textContent = tr("Recuperar copia", "Restore copy");
+      restore.disabled = state.busy;
+      restore.addEventListener("click", () => {
+        if (state.busy || !confirm(tr("¿Cargar esta copia en el editor?", "Load this copy into the editor?"))) return;
+        recordWork(id, "draft", $("code").value, $("stdin").value, "");
+        $("code").value = entry.code || "";
+        $("stdin").value = entry.stdin || "";
+        updateInputBox();
+        saveCurrentDraft();
+        toast(tr("Copia recuperada", "Copy restored"));
+      });
+      item.append(head, code, inputs, result, restore);
+      list.append(item);
+    });
+  }
+  async function runAction(action){
+    if (state.busy) return;
+    state.busy = true;
+    const id = state.currentLessonId;
+    $("runBtn").disabled = $("checkBtn").disabled = true;
+    $("code").readOnly = $("stdin").readOnly = true;
+    try { await action(); }
+    catch (err) {
+      $("output").textContent = String(err.message || err);
+      $("output").className = "out err";
+      toast(tr("No se pudo completar la ejecución.", "Could not complete the run."));
+    } finally {
+      state.busy = false;
+      $("runBtn").disabled = $("checkBtn").disabled = false;
+      $("code").readOnly = $("stdin").readOnly = false;
+      if (id) renderHistory(id);
+      if (pendingPreferences) syncPreferences();
+    }
   }
 
   /* Run user code — the previously-broken button */
@@ -314,6 +476,7 @@
     $("output").className = "out " + (r.error ? "err" : "ok");
     const banner = r.error ? `❌ ${r.error}` : "✅ OK";
     $("output").textContent = `${banner}\n${r.output}`.trim();
+    recordWork(state.currentLessonId, "run", code, $("stdin").value, banner + "\n" + (r.output || ""));
   }
   async function onCheck(){
     const code = $("code").value;
@@ -324,12 +487,14 @@
     let inputs = [];
     let setupPy = "";
     let allOK = true;
+    const results = [];
 
     // Run each check independently
-    for (const c of L.checks){
+    for (const [checkIndex, c] of L.checks.entries()){
       const chip = document.createElement("span");
       chip.className = "chip";
-      chip.textContent = "⏳ " + c.label;
+      const label = state.settings.lang === "en" ? (window.LESSON_ENGLISH[L.id]?.[1][checkIndex] || c.label) : c.label;
+      chip.textContent = "⏳ " + label;
       $("checkBar").appendChild(chip);
 
       // Extract inputs from c.setup string
@@ -346,11 +511,13 @@
       const userCopy = code;     // we re-exec this inside an isolated namespace
       const r = await window.PyRunner.runCheck(setupPy, c.py, inputs, userCopy);
       chip.className = "chip " + (r.ok ? "pass" : "fail");
-      chip.textContent = (r.ok ? "✓ " : "✗ ") + c.label +
-        (r.ok ? "" : " — " + r.detail.replace(/^FAIL:/,""));
+      chip.textContent = (r.ok ? "✓ " : "✗ ") + label +
+        (r.ok ? "" : " — " + (state.settings.lang === "en" ? tr("Revisa el resultado", "Check your output") : r.detail.replace(/^FAIL:/,"")));
 
+      results.push(chip.textContent);
       if (!r.ok) allOK = false;
     }
+    recordWork(L.id, "check", code, $("stdin").value, results.join("\n"));
 
     if (allOK){
       if (!state.progress[L.id]){
@@ -365,7 +532,7 @@
         toast(window.t("toast.xp",{xp:L.xp}));
         renderSidebar();
         const next = window.LESSONS[window.LESSONS.findIndex(item => item.id === L.id) + 1];
-        if (next) {
+        if (next && isUnlocked(next.id)) {
           const advance = document.createElement("button");
           advance.className = "primary";
           advance.textContent = window.t("journey.next");
@@ -375,6 +542,8 @@
       } else {
         toast(window.t("toast.all_pass"));
       }
+      const index = window.LESSONS.findIndex(item => item.id === L.id);
+      $("nextLesson").disabled = index === window.LESSONS.length - 1 || !isUnlocked(window.LESSONS[index + 1]?.id);
     } else {
       toast(window.t("toast.fail"));
     }
@@ -412,12 +581,14 @@
     state.drafts[state.currentLessonId] = { code: $("code").value, stdin: $("stdin").value };
     saveJSON(STORE.drafts, state.drafts);
   }
-  function onMenu(){
+  function onMenu(updateRoute = true){
+    if (state.busy) return;
     saveCurrentDraft();
     state.currentLessonId = null;
     $("screen-lesson").classList.remove("show-sidebar");
     showScreen("screen-menu");
     renderMenu();
+    if (updateRoute) setRoute(null);
   }
   function toggleSidebar(){
     const open = $("screen-lesson").classList.toggle("show-sidebar");
@@ -426,14 +597,7 @@
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && $("screen-lesson").classList.contains("show-sidebar")) toggleSidebar();
   });
-  function goLesson(id){
-    if (!id) return;
-    if (state.currentLessonId) saveCurrentDraft();
-    $("screen-lesson").classList.remove("show-sidebar");
-    $("btnSidebarMobile").setAttribute("aria-expanded", "false");
-    renderLesson(id);
-    $("screen-lesson").querySelector(".main").scrollTop = 0;
-  }
+  function goLesson(id){ openLesson(id); }
   $("btnSidebarMobile").onclick = toggleSidebar;
   $("sidebarBackdrop").onclick = toggleSidebar;
   $("prevLesson").onclick = () => {
@@ -451,18 +615,18 @@
   });
 
   // Wire lesson screen buttons
-  $("runBtn").onclick   = onRun;
-  $("checkBtn").onclick = onCheck;
+  $("runBtn").onclick   = () => runAction(onRun);
+  $("checkBtn").onclick = () => runAction(onCheck);
   $("hintBtn").onclick  = onHint;
   $("solBtn").onclick   = onSolution;
   $("resetBtn").onclick = onReset;
   $("btnMenu") && ($("btnMenu").onclick  = toggleSidebar);
-  $("btnMenu2").onclick = onMenu;
+  $("btnMenu2").onclick = () => onMenu();
 
   // ⌘+Enter to run while in textarea
   $("code").addEventListener("keydown", e=>{
     if (e.key === "Tab"){ e.preventDefault(); insertTab(); }
-    if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); onRun(); }
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter"){ e.preventDefault(); runAction(onRun); }
   });
   $("code").addEventListener("input", ()=>{ updateInputBox(); saveCurrentDraft(); });
   $("stdin").addEventListener("input", saveCurrentDraft);
