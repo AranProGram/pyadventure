@@ -121,3 +121,16 @@
   #screen-lesson .practice { padding:14px }
   #screen-lesson .help-tools button { padding:9px }
 }
+
+#exerciseBox .exercise-values {
+  width:100%; table-layout:fixed; margin:12px 0 16px;
+  border-collapse:separate; border-spacing:0; border:1px solid var(--line);
+  border-radius:12px; overflow:hidden; font-size:14px;
+}
+.exercise-values th,.exercise-values td { padding:8px 10px; text-align:left; overflow-wrap:anywhere; }
+.exercise-values th { background:var(--panel2); }
+.exercise-values th:first-child { width:36%; }
+.exercise-values td { border-top:1px solid var(--line); vertical-align:top; }
+#exerciseBox .exercise-values code { white-space:pre-wrap; color:var(--text); background:none; padding:0; border:0; }
+#exerciseBox .exercise-values td:first-child code { color:var(--accent); font-weight:650; }
+#exerciseBox strong + pre { padding:12px; background:var(--panel2); border-radius:10px; font-size:14px; }

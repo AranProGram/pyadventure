@@ -38,6 +38,29 @@
 
   function mk(arr){ return arr.map(c => ({ label:c.label, py:c.py, setup:c.setup||"" })); }
 
+
+  // The prompt and the Python checks share the same literal values.
+  // Mutable collections can have a different expected state after the task.
+  function fixed(values, es, en, expected, after = {}, extra = []) {
+    const checks = Object.entries(values).map(([name,initial])=>{
+      const value = after[name] ?? initial;
+      return {label:name, labelEn:name, field:true, setup:extra[0]?.setup || "", py:
+        `_value = globals.get("${name}")
+_expected = ${value}
+if "${name}" not in globals:
+    _print("FAIL:missing")
+elif type(_value) is not type(_expected):
+    _print("FAIL:type:" + type(_expected).__name__)
+else:
+    _print("OK" if _value == _expected else "FAIL:value")`};
+    });
+    if (expected) checks.push({
+      label:"Salida en el orden indicado", labelEn:"Output in the specified order",
+      py:`_print("OK" if _OUT.getvalue().splitlines() == ${JSON.stringify(expected.split("\n"))} else "FAIL")`
+    });
+    return {task:[es,en],values,expected,checks:checks.concat(extra)};
+  }
+
   // ---- M0: primeros pasos ---------------------------------------------------
   const m0 = [
     { id:"m0_l1", title:TT.m0_l1, titleEn:TT_EN.m0_l1, xp:10, starter:STARTER, starterEn:STARTER_EN,
@@ -67,32 +90,35 @@
     { id:"m1_l1", title:TT.m1_l1, titleEn:TT_EN.m1_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Variables</h4><pre>nombre = \"Ada\"<br>edad = 36<br>altura = 1.68</pre><p>Se imprimen separándolas con comas.</p>",
       theoryEn:"<h4>Variables</h4><pre>name = \"Ada\"<br>age = 36</pre>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Crea tres variables: <code>nombre</code> (texto), <code>edad</code> (entero), <code>altura</code> (decimal). Imprímelas con <code>print()</code> en una sola línea separadas por espacios.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Create three variables and print them on one line.</p>",
-      checks:mk([{label:"3 palabras separadas",py:'out=_OUT.getvalue().strip().split();_print("OK" if len(out)>=3 else f"FAIL:{out!r}")'}]) },
+      ...fixed({"nombre": "\"Ada\"", "edad": "36", "altura": "1.68"},
+        "Crea estas tres variables y muestra sus valores en una línea, separados por espacios. Usa texto para el nombre, un entero para la edad y un decimal para la altura.",
+        "Create these three variables and print their values on one line separated by spaces. Use a string for the name, an integer for age and a float for height.",
+        "Ada 36 1.68") },
 
     { id:"m1_l2", title:TT.m1_l2, titleEn:TT_EN.m1_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Tipos básicos</h4><ul><li><b>int</b> — <code>42</code></li><li><b>float</b> — <code>3.14</code></li><li><b>str</b> — <code>\"hola\"</code></li><li><b>bool</b> — <code>True</code>, <code>False</code></li></ul>",
       theoryEn:"<h4>Basic types</h4><ul><li>int, float, str, bool</li></ul>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Crea una variable de cada tipo (int, float, str, bool) y muestra el resultado de <code>type()</code> en cuatro líneas separadas.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Create one of each type and print its <code>type()</code> on four separate lines.</p>",
-      checks:mk([{label:"Contiene int, float, str, bool",py:'out=_OUT.getvalue();_print("OK" if all(t in out for t in (\"int\",\"float\",\"str\",\"bool\")) else f"FAIL:{out!r}")'}]) },
+      ...fixed({"entero": "42", "decimal": "3.14", "texto": "\"hola\"", "activo": "True"},
+        "Crea las cuatro variables. Imprime el resultado de type() para cada una, en el orden de la tabla y en líneas distintas.",
+        "Create all four variables. Print the result of type() for each in table order, one per line.",
+        "<class 'int'>\n<class 'float'>\n<class 'str'>\n<class 'bool'>") },
 
     { id:"m1_l3", title:TT.m1_l3, titleEn:TT_EN.m1_l3, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>f-strings</h4><pre>nombre = \"Ana\"<br>print(f\"Hola, {nombre}\")</pre>",
       theoryEn:"<h4>f-strings</h4><pre>print(f\"Hi, {name}\")</pre>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con <code>nombre=\"Ana\"</code> y <code>edad=29</code>, imprime usando un f-string: <code>Ana, en 5 años tendrás 34.</code></p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Use an f-string to print a sentence involving two variables.</p>",
-      checks:mk([{label:"Frase correcta",py:'out=_OUT.getvalue();_print("OK" if "Ana, en 5 años tendrás 34." in out else f"FAIL:{out!r}")'}]) },
+      ...fixed({"nombre": "\"Ana\"", "edad": "29"},
+        "Usa las dos variables en una f-string. Calcula la edad dentro de cinco años sin cambiar el valor de edad.",
+        "Use both variables in an f-string. Calculate the age in five years without changing edad.",
+        "Ana, en 5 años tendrás 34.") },
 
     { id:"m1_e1", exam:true, title:TT.m1_e1, titleEn:TT_EN.m1_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
 
       theory:"<h4>Examen · Módulo 1</h4><p>Integra variables, tipos y f-strings en una tarjeta de identificación en 6 líneas.</p>",
       theoryEn:"<h4>Exam · Module 1</h4><p>Combine variables, types and f-strings.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Crea 4 variables (<code>nombre</code>, <code>edad</code>, <code>ciudad</code>, <code>oficio</code>) e imprime una tarjeta con este formato exacto:<pre>╔══════════════════════════════╗<br>║ Nombre: Ada Lovelace<br>║ Edad:   36 años<br>║ Ciudad: Londres<br>║ Oficio: Matemática<br>╚══════════════════════════════╝</pre></p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>Create 4 variables and print an ID card with the exact ASCII border.</p>",
-      checks:mk([{label:"6 líneas",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if len(lines)==6 else f"FAIL:{len(lines)} lineas")'},
-                 {label:"Datos correctos",py:'out=_OUT.getvalue();ok=all(k in out for k in ("Nombre","Edad","Ciudad","Oficio"));_print("OK" if ok else "FAIL:datos")'}]) }
+      ...fixed({"nombre": "\"Ada Lovelace\"", "edad": "36", "ciudad": "\"Londres\"", "oficio": "\"Matemática\""},
+        "Crea las cuatro variables e imprime la tarjeta en seis líneas. Respeta los bordes, los espacios y las tildes.",
+        "Create all four variables and print the six-line card. Match the borders, spacing and accents.",
+        "╔══════════════════════════════╗\n║ Nombre: Ada Lovelace\n║ Edad:   36 años\n║ Ciudad: Londres\n║ Oficio: Matemática\n╚══════════════════════════════╝") }
   ];
 
   // ---- M2: operadores + input ----------------------------------------------
@@ -100,17 +126,18 @@
     { id:"m2_l1", title:TT.m2_l1, titleEn:TT_EN.m2_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Aritmética</h4><pre>+ - * / // % **</pre>",
       theoryEn:"<h4>Arithmetic</h4><pre>+ - * / // % **</pre>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con <code>a=17</code> y <code>b=5</code>, imprime: suma, resta, multiplicación, división real, división entera, módulo y <code>a²</code>. Cada operación en su propia línea.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Print 7 different arithmetic operations between a=17 and b=5.</p>",
-      checks:mk([{label:"Suma = 22",py:'out=[l.strip() for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if "22" in out else f"FAIL:{out!r}")'},
-                 {label:"7 líneas", py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if len(lines)==7 else f"FAIL:{len(lines)}")'}]) },
+      ...fixed({"a": "17", "b": "5"},
+        "Crea a y b. Imprime la suma, la resta, el producto, la división real, la división entera, el resto y el cuadrado de a, en ese orden.",
+        "Create a and b. Print their sum, difference, product, division, floor division, remainder and the square of a in that order.",
+        "22\n12\n85\n3.4\n3\n2\n289") },
 
     { id:"m2_l2", title:TT.m2_l2, titleEn:TT_EN.m2_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Lógica</h4><pre>if a &gt; 0 and b &gt; 0: print(\"ambos + \")</pre>",
       theoryEn:"<h4>Logic</h4><pre>if a &gt; 0 and b &gt; 0: ...</pre>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Dadas <code>edad=20</code> y <code>carnet=True</code>, imprime <code>Puedes conducir</code> si edad &ge; 18 <b>y</b> tiene carnet; si no, <code>No puedes</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Apply and/or logic to a small decision.</p>",
-      checks:mk([{label:"Imprime mensaje correcto",py:'out=_OUT.getvalue();_print("OK" if "conducir" in out else f"FAIL:{out!r}")'}]) },
+      ...fixed({"edad": "20", "carnet": "True"},
+        "Si edad es al menos 18 y carnet es verdadero, imprime Puedes conducir. En caso contrario, imprime No puedes. Usa un booleano sin comillas.",
+        "If edad is at least 18 and carnet is true, print Puedes conducir. Otherwise print No puedes. Use an unquoted boolean.",
+        "Puedes conducir") },
 
     { id:"m2_l3", title:TT.m2_l3, titleEn:TT_EN.m2_l3, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>input()</h4><pre>nac = input(\"Año: \")<br>anio = int(nac)</pre>",
@@ -170,24 +197,24 @@
     { id:"m4_l1", title:TT.m4_l1, titleEn:TT_EN.m4_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Métodos</h4><pre>s.strip(), s.upper(), s.lower(), s.replace(a,b)</pre>",
       theoryEn:"<h4>Methods</h4><pre>s.strip(), s.upper(), ...</pre>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con <code>s = \"  Hola, Python  \"</code> imprime 4 líneas: sin espacios, en mayúsculas, en minúsculas, y reemplazando <code>Hola</code> por <code>Adiós</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>String manipulation exercise.</p>",
-      checks:mk([{label:"strip aplicado",py:'_print("OK" if "Hola, Python" in _OUT.getvalue() else "FAIL")'},
-                 {label:"MAYÚSCULAS presentes",py:'_print("OK" if "HOLA, PYTHON" in _OUT.getvalue() else "FAIL")'}]) },
+      ...fixed({"s": "\"  Hola, Python  \""},
+        "Conserva s con dos espacios a cada lado. A partir del texto sin espacios exteriores imprime cuatro versiones: original, mayúsculas, minúsculas y sustituyendo Hola por Adiós.",
+        "Keep s with two spaces on each side. From the trimmed text print four versions in order — original, uppercase, lowercase and Hola replaced by Adiós.",
+        "Hola, Python\nHOLA, PYTHON\nhola, python\nAdiós, Python") },
 
     { id:"m4_l2", title:TT.m4_l2, titleEn:TT_EN.m4_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>slice · split · join</h4><pre>s.split() / s[0:3] / \"-\".join([\"a\",\"b\"])</pre>",
       theoryEn:"<h4>slice · split · join</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con <code>s = \"Aprendiendo Python desde cero\"</code> imprime el número de palabras y las 3 primeras unidas por <code>_</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Split + join exercise.</p>",
-      checks:mk([{label:"4 palabras",py:'_print("OK" if "4" in _OUT.getvalue() else "FAIL")'},
-                 {label:"3 primeras correctas",py:'_print("OK" if "Aprendiendo_Python_desde" in _OUT.getvalue() else "FAIL")'}]) },
+      ...fixed({"s": "\"Aprendiendo Python desde cero\""},
+        "Conserva la frase en s. Imprime el número de palabras y, en otra línea, las tres primeras unidas por guiones bajos.",
+        "Keep the sentence in s. Print the word count, then the first three words joined by underscores on the next line.",
+        "4\nAprendiendo_Python_desde") },
 
     { id:"m4_e1", exam:true, title:TT.m4_e1, titleEn:TT_EN.m4_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
 
       theory:"<h4>Examen · Módulo 4</h4><p>Validador de contraseñas con reglas múltiples.</p>",
       theoryEn:"<h4>Exam · Module 4</h4><p>Password validator.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Pide una contraseña. Recházala si &lt;8 caracteres, sin mayúsculas o sin dígitos. Imprime qué falla o <code>Contraseña fuerte ✓</code>.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Pide una contraseña. Recházala si &lt;8 caracteres, sin mayúsculas o sin dígitos. Si falla, imprime <code>Inválida</code> seguido del motivo. Si cumple las reglas, imprime <code>Contraseña fuerte ✓</code>.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>Password validator.</p>",
       checks:mk([{label:"Débil 'abc' → inválida",setup:'_INPUTS=["abc"]',py:'_print("OK" if "Inv" in _OUT.getvalue() else "FAIL")'},
                  {label:"Fuerte 'Abc12345' → válida",setup:'_INPUTS=["Abc12345"]',py:'_print("OK" if "fuerte" in _OUT.getvalue().lower() else "FAIL")'}]) }
@@ -198,34 +225,37 @@
     { id:"m5_l1", title:TT.m5_l1, titleEn:TT_EN.m5_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Listas</h4><pre>nums = [3,1,4]<br>nums.append(5)</pre>",
       theoryEn:"<h4>Lists</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con la lista <code>[3,1,4,1,5,9,2,6]</code> imprime: longitud, máximo, mínimo y suma (cada uno en una línea). Añade 7 al final y vuelve a imprimir la lista.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>List operations.</p>",
-      checks:mk([{label:"Suma = 31",py:'_print("OK" if "sum: 31" in _OUT.getvalue().lower() else "FAIL")'},
-                 {label:"Aparece 9 (max)",py:'_print("OK" if "9" in _OUT.getvalue() else "FAIL")'},
-                 {label:"Aparece 1 (min)",py:'_print("OK" if "1" in _OUT.getvalue() else "FAIL")'}]) },
+      ...fixed({"nums": "[3, 1, 4, 1, 5, 9, 2, 6]"},
+        "Imprime la longitud, el máximo, el mínimo y la suma de nums sin etiquetas, uno por línea. Añade 7 al final de nums e imprime la lista actualizada.",
+        "Print the length, maximum, minimum and sum of nums without labels, one per line. Append 7 to nums and print the updated list.",
+        "8\n9\n1\n31\n[3, 1, 4, 1, 5, 9, 2, 6, 7]",
+        {"nums": "[3, 1, 4, 1, 5, 9, 2, 6, 7]"}) },
 
     { id:"m5_l2", title:TT.m5_l2, titleEn:TT_EN.m5_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>enumerate</h4><pre>for i, x in enumerate(lista, 1): print(i, x)</pre>",
       theoryEn:"<h4>enumerate</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Recorre <code>[\"a\",\"b\",\"c\"]</code> con <code>enumerate</code> empezando en 1: imprime <code>1. a / 2. b / 3. c</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Loop a list with enumerate.</p>",
-      checks:mk([{label:"Formato enumerado",py:'_print("OK" if "1. a" in _OUT.getvalue() and "3. c" in _OUT.getvalue() else "FAIL")'}]) },
+      ...fixed({"letras": "[\"a\", \"b\", \"c\"]"},
+        "Recorre letras con enumerate desde 1. Imprime un número, un punto, un espacio y la letra en cada línea.",
+        "Loop through letras with enumerate starting at 1. Print a number, a period, a space and the letter on each line.",
+        "1. a\n2. b\n3. c") },
 
     { id:"m5_l3", title:TT.m5_l3, titleEn:TT_EN.m5_l3, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Tuplas</h4><pre>n, e = \"Ana\", 30</pre>",
       theoryEn:"<h4>Tuples</h4><pre>n, e = \"Ana\", 30</pre>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Dada la tupla <code>(\"Ana\", 30, \"Madrid\")</code> desempaquétala en tres variables y muestra <code>Ana (30) - Madrid</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Tuple unpacking.</p>",
-      checks:mk([{label:"Frase correcta",py:'_print("OK" if "Ana (30) - Madrid" in _OUT.getvalue() else "FAIL")'}]) },
+      ...fixed({"nombre": "\"Ana\"", "edad": "30", "ciudad": "\"Madrid\""},
+        "Desempaqueta la tupla (\"Ana\", 30, \"Madrid\") en las tres variables de la tabla y muestra los datos con el formato indicado.",
+        "Unpack (\"Ana\", 30, \"Madrid\") into the three variables below and display them in the specified format.",
+        "Ana (30) - Madrid") },
 
     { id:"m5_e1", exam:true, title:TT.m5_e1, titleEn:TT_EN.m5_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
 
       theory:"<h4>Examen · Módulo 5</h4><p>Mini lista de tareas.</p>",
       theoryEn:"<h4>Exam · Module 5</h4><p>Mini to-do list.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Añade 3 tareas a una lista. Imprímelas numeradas. Borra la segunda. Ordénalas alfabéticamente. Vuélvelas a listar.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>To-do list.</p>",
-      checks:mk([{label:"Lista numerada",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip().startswith(tuple("123456789"))];_print("OK" if len(lines)>=3 else f"FAIL:{len(lines)} lineas")'},
-                 {label:"Tras quitar 1 quedan 5 líneas",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if len(lines)==5 else f"FAIL:{len(lines)}")'}]) }
+      ...fixed({"tareas": "[\"Leer\", \"Pasear\", \"Estudiar\"]"},
+        "Imprime las tareas numeradas desde 1. Elimina la segunda, ordena tareas alfabéticamente y vuelve a numerar desde 1.",
+        "Print the tasks numbered from 1. Remove the second, sort tareas alphabetically and number the remaining tasks from 1.",
+        "1. Leer\n2. Pasear\n3. Estudiar\n1. Estudiar\n2. Leer",
+        {"tareas": "[\"Estudiar\", \"Leer\"]"}) }
   ];
 
   // ---- M6: dicts + sets -----------------------------------------------------
@@ -233,25 +263,35 @@
     { id:"m6_l1", title:TT.m6_l1, titleEn:TT_EN.m6_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Diccionarios</h4><pre>d[\"k\"] = v</pre>",
       theoryEn:"<h4>Dictionaries</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Crea un dict con 3 pares clave-valor y añade uno más. Recórrelo con <code>items()</code> e imprime cada par.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Dictionary operations.</p>",
-      checks:mk([{label:"Imprime 4 pares",py:'out=[l for l in _OUT.getvalue().splitlines() if \":\" in l];_print("OK" if len(out)>=4 else "FAIL")'}]) },
+      ...fixed({"puntos": "{\"Ana\": 8, \"Bea\": 6, \"Leo\": 9}"},
+        "Añade la clave \"Eva\" con el entero 7 a puntos. Recorre el diccionario con items() e imprime cada par en orden de inserción.",
+        "Add the key \"Eva\" with integer 7 to puntos. Loop through the dictionary with items() and print each pair in insertion order.",
+        "Ana: 8\nBea: 6\nLeo: 9\nEva: 7",
+        {"puntos": "{\"Ana\": 8, \"Bea\": 6, \"Leo\": 9, \"Eva\": 7}"}) },
 
     { id:"m6_l2", title:TT.m6_l2, titleEn:TT_EN.m6_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Sets</h4><pre>{1,2} | {2,3} → {1,2,3}</pre>",
       theoryEn:"<h4>Sets</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Con <code>a={1,2,3,4}</code> y <code>b={3,4,5,6}</code> imprime unión, intersección y diferencia (cada una en su línea).</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Set operations.</p>",
-      checks:mk([{label:"Unión correcta",py:'_print("OK" if "{1, 2, 3, 4, 5, 6}" in _OUT.getvalue() else "FAIL")'}]) },
+      ...fixed({"a": "{1, 2, 3, 4}", "b": "{3, 4, 5, 6}"},
+        "Imprime la unión, la intersección y la diferencia de a menos b, un conjunto por línea. El orden dentro de cada conjunto es libre.",
+        "Print the union, intersection and difference of a minus b as sets on separate lines. Element order within sets does not matter.",
+        null,
+        {},
+        [{"label": "Tres conjuntos correctos", "labelEn": "Three correct sets", "py": "import ast\n_print(\"OK\" if [ast.literal_eval(line) for line in _OUT.getvalue().splitlines()] == [a|b,a&b,a-b] else \"FAIL\")"}]) },
 
     { id:"m6_e1", exam:true, title:TT.m6_e1, titleEn:TT_EN.m6_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
 
       theory:"<h4>Examen · Módulo 6</h4><p>Mini agenda de contactos.</p>",
       theoryEn:"<h4>Exam · Module 6</h4><p>Contact book.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Carga 3 contactos (<code>Ana</code>, <code>Bea</code>, <code>Carlos</code>) en un dict anidado con <code>tel</code> y <code>email</code>. Pide un nombre y muestra info o <code>No encontrado</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>Contact book.</p>",
-      checks:mk([{label:"Buscar 'Ana' → encuentra",setup:'_INPUTS=["Ana"]',py:'_print("OK" if "111" in _OUT.getvalue() and "a@x.com" in _OUT.getvalue() else "FAIL")'},
-                 {label:"Buscar 'Zoe' → no",setup:'_INPUTS=["Zoe"]',py:'_print("OK" if "no encon" in _OUT.getvalue().lower() else "FAIL")'}]) }
+      ...fixed({"agenda": "{\"Ana\": {\"tel\": \"111\", \"email\": \"a@x.com\"}, \"Bea\": {\"tel\": \"222\", \"email\": \"b@x.com\"}, \"Carlos\": {\"tel\": \"333\", \"email\": \"c@x.com\"}}"},
+        "Crea el diccionario anidado agenda. Lee un nombre con input() sin mensaje. Imprime el teléfono y el correo separados por un espacio o No encontrado si falta. Prueba con Ana y con Zoe.",
+        "Create the nested dictionary agenda. Read a name with input() without a prompt. Print the phone and email separated by one space, or No encontrado for a missing name. Try Ana and Zoe.",
+        null,
+        {},
+        [["Ana","111 a@x.com"],["Bea","222 b@x.com"],["Carlos","333 c@x.com"],["Zoe","No encontrado"]].map(([name,result])=>({
+          label:name+" → "+result, setup:"_INPUTS="+JSON.stringify([name]),
+          py:`_print("OK" if _OUT.getvalue().strip() == ${JSON.stringify(result)} else "FAIL")`
+        }))) }
   ];
 
   // ---- M7: funciones + errores ---------------------------------------------
@@ -259,14 +299,14 @@
     { id:"m7_l1", title:TT.m7_l1, titleEn:TT_EN.m7_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>def</h4><pre>def saludar():<br>    print(\"¡Hola!\")</pre>",
       theoryEn:"<h4>def</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Define una función <code>saluda()</code> que imprima un saludo. Llámala 2 veces.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Define una función <code>saluda()</code> que imprima <code>¡Hola!</code>. Llámala dos veces.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Define and call a function twice.</p>",
-      checks:mk([{label:"Imprime 2 veces",py:'out=_OUT.getvalue();_print("OK" if out.lower().count("hola") >= 2 else "FAIL")'}]) },
+      checks:mk([{label:"saluda() · ¡Hola! dos veces",py:'out=_OUT.getvalue();_print("OK" if callable(globals.get("saluda")) and out.splitlines()==["¡Hola!","¡Hola!"] else "FAIL")'}]) },
 
     { id:"m7_l2", title:TT.m7_l2, titleEn:TT_EN.m7_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>return</h4><pre>def area(b,h):<br>    return b*h/2</pre>",
       theoryEn:"<h4>return</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Define <code>area_triangulo(b, h)</code> que devuelva <code>b*h/2</code>. Llámala con <code>(4,3)</code> y <code>(10,5)</code>.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Define <code>area_triangulo(b, h)</code> que devuelva <code>b*h/2</code>. Imprime los resultados de llamarla con <code>(4,3)</code> y <code>(10,5)</code>, uno por línea.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Function with return value.</p>",
       checks:mk([{label:"(4,3) → 6.0",py:'_print("OK" if any(l.strip()=="6.0" for l in _OUT.getvalue().splitlines()) else "FAIL")'},
                  {label:"(10,5) → 25.0",py:'_print("OK" if any(l.strip()=="25.0" for l in _OUT.getvalue().splitlines()) else "FAIL")'}]) },
@@ -283,21 +323,26 @@
 
       theory:"<h4>Examen · Módulo 7</h4><p>Mini cajero automático con PIN y movimientos.</p>",
       theoryEn:"<h4>Exam · Module 7</h4><p>Mini ATM.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Pide PIN (<code>1234</code>, hasta 3 intentos). Tras 3 fallos: <code>Bloqueado</code>. Si OK: pide <code>D</code>/<code>R</code> y cantidad. Muestra el saldo final con 2 decimales.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Parte de un saldo de <code>1000</code>. Pide PIN (<code>1234</code>, hasta 3 intentos). Tras 3 fallos: <code>Bloqueado</code>. Si OK: pide <code>D</code> para depositar o <code>R</code> para retirar y luego la cantidad. Muestra el saldo final con 2 decimales. Prueba con 1234, D y 500 en líneas separadas.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>ATM.</p>",
-      checks:mk([{label:"Depositar 500",setup:'_INPUTS=["1234","D","500"]',py:'_print("OK" if "1500" in _OUT.getvalue() else "FAIL")'},
-                 {label:"Retirar 200", setup:'_INPUTS=["1234","R","200"]',py:'_print("OK" if "800" in _OUT.getvalue() else "FAIL")'},
+      checks:mk([{label:"Depositar 500",setup:'_INPUTS=["1234","D","500"]',py:'_print("OK" if "1500.00" in _OUT.getvalue() else "FAIL")'},
+                 {label:"Retirar 200", setup:'_INPUTS=["1234","R","200"]',py:'_print("OK" if "800.00" in _OUT.getvalue() else "FAIL")'},
                  {label:"PIN inválido 3 veces",setup:'_INPUTS=["0","0","0"]',py:'_print("OK" if "Bloqueado" in _OUT.getvalue() else "FAIL")'}]) }
   ];
 
+  const catalog = {
+    lotr:["El Señor de los Anillos","J. R. R. Tolkien",1954],
+    hobbit:["El hobbit","J. R. R. Tolkien",1937],
+    dune:["Dune","Frank Herbert",1965]
+  };
   // ---- M8: ficheros, módulos, clases ---------------------------------------
   const m8 = [
     { id:"m8_l1", title:TT.m8_l1, titleEn:TT_EN.m8_l1, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Archivos</h4><pre>with open(\"a\",\"w\") as f: f.write(\"x\")</pre>",
       theoryEn:"<h4>Files</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Escribe 2 líneas en <code>/tmp/notas.txt</code> y lelas de vuelta, imprimiéndolas sin el salto de línea.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Escribe <code>Sol</code> y <code>Luna</code> en líneas distintas en <code>/tmp/notas.txt</code>. Lee el archivo e imprime las dos líneas sin líneas vacías.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Write and read a small text file.</p>",
-      checks:mk([{label:"Imprime 2 líneas",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if len(lines)>=2 else "FAIL")'}]) },
+      checks:mk([{label:"Imprime 2 líneas",py:'lines=[l for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if lines==["Sol","Luna"] else "FAIL")'}]) },
 
     { id:"m8_l2", title:TT.m8_l2, titleEn:TT_EN.m8_l2, xp:15, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>import</h4><pre>import math, random, datetime</pre>",
@@ -309,18 +354,27 @@
     { id:"m8_l3", title:TT.m8_l3, titleEn:TT_EN.m8_l3, xp:20, starter:STARTER, starterEn:STARTER_EN,
       theory:"<h4>Clases</h4><pre>class Perro:<br>    def __init__(self,n):<br>        self.nombre=n</pre>",
       theoryEn:"<h4>Classes</h4>",
-      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Crea la clase <code>Perro</code> con <code>nombre</code> y <code>edad</code>, y método <code>ladrar()</code> que devuelve <code>\"Guau!\"</code>. Instancia <code>\"Rex\", 4</code> y muestra <code>Rex dice Guau!</code>.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Ejercicio</div><p>Crea la clase <code>Perro</code> con <code>nombre</code> y <code>edad</code>, y método <code>ladrar()</code> que devuelve <code>\"Guau!\"</code>. Crea la instancia <code>perro</code> con nombre <code>\"Rex\"</code> y edad <code>4</code> y muestra <code>Rex dice Guau!</code>.</p>",
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Define a Dog class.</p>",
-      checks:mk([{label:"Mensaje correcto",py:'_print("OK" if "Rex dice Guau!" in _OUT.getvalue() else "FAIL")'}]) },
+      checks:mk([{label:"Mensaje correcto",py:'_print("OK" if isinstance(perro,Perro) and perro.nombre=="Rex" and type(perro.edad) is int and perro.edad==4 and perro.ladrar()=="Guau!" and _OUT.getvalue().strip()=="Rex dice Guau!" else "FAIL")' }]) },
 
     { id:"m8_e1", exam:true, title:TT.m8_e1, titleEn:TT_EN.m8_e1, xp:40, starter:STARTER, starterEn:STARTER_EN,
 
       theory:"<h4>Proyecto final</h4><p>Integra todo: clases, dict, input, f-strings.</p>",
       theoryEn:"<h4>Final project</h4><p>Combine everything.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Proyecto final</div><p>Define la clase <code>Libro</code> con <code>titulo</code>, <code>autor</code>, <code>año</code>. Pre-carga 3 libros en un dict y muéstralos. Pide al usuario una nueva clave y datos, añádelo y vuelve a listar todo con el total.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Final project</div><p>Combine everything.</p>",
-      checks:mk([{label:"Lista inicial: lotr, hobbit, dune",py:'_print("OK" if \"lotr\" in _OUT.getvalue() and \"hobbit\" in _OUT.getvalue() and \"dune\" in _OUT.getvalue() else \"FAIL\")'},
-                 {label:"Al pedir clave muestra Total 4",setup:'_INPUTS=["1984"]',py:'_print("OK" if "Total" in _OUT.getvalue() and "4" in _OUT.getvalue() else "FAIL")'}]) }
+      task:[
+        "Define Libro con titulo, autor y año (entero). En el diccionario libros guarda los tres objetos indicados abajo. Muestra sus claves y datos. Lee por separado la clave, el título, el autor y el año de un cuarto libro. Añádelo, vuelve a listar todos los libros y termina con Total 4. Prueba con 1984, 1984, George Orwell y 1949 en líneas distintas.",
+        "Define Libro with titulo, autor and año (integer). Store the three objects below in the libros dictionary. Print their keys and details. Read the key, title, author and year of a fourth book on separate lines. Add it, list all books again and finish with Total 4. Try 1984, 1984, George Orwell and 1949 on separate lines."
+      ],
+      values:Object.fromEntries(Object.entries(catalog).map(([key,fields])=>[key,fields.map(x=>JSON.stringify(x)).join(", ")])),
+      checks:[["1984","1984","George Orwell",1949],["sol","Sol","Ada",2026]].map(book=>({
+        label:"Catálogo y total · "+book[0],labelEn:"Catalog and total · "+book[0],
+        setup:"_INPUTS="+JSON.stringify(book.map(String)),
+        py:`_books = ${JSON.stringify({...catalog,[book[0]]:book.slice(1)})}
+_text = _OUT.getvalue()
+_ok = len(libros)==4 and all(isinstance(libros[k],Libro) and [libros[k].titulo,libros[k].autor,libros[k].año]==v and k in _text for k,v in _books.items())
+_print("OK" if _ok and _text.strip().endswith("Total 4") else "FAIL")`
+      })) }
   ];
 
   // ---- Assemble modules ----------------------------------------------------

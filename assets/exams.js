@@ -54,7 +54,7 @@ window.PVExam = (() => {
       prompt:task.write[en?1:0].replaceAll("@",x),
       sample:(cases[0][0].length ? t("Entrada → ","Input → ")+cases[0][0].join(" → ")+"\n" : "")+
         t("Salida esperada\n","Expected output\n")+cases[0][1],
-      cases,required:task.required
+      cases,required:task.required, fields:task.fields?.(x) || {}
     }];
   }
 
@@ -73,7 +73,11 @@ for node in ast.walk(tree):
     if isinstance(node, ast.Attribute):
         features[node.attr] += 1
 missing = Counter(${JSON.stringify(q.required.split(" "))}) - features
-if not any(isinstance(node, ast.Call) for node in ast.walk(tree)):
+_fields = ${JSON.stringify(q.fields)}
+_wrong = next((key for key, val in _fields.items() if type(globals.get(key)) is not type(val) or globals.get(key) != val), None)
+if _wrong:
+    _print("FAIL:field:" + _wrong)
+elif not any(isinstance(node, ast.Call) for node in ast.walk(tree)):
     _print("FAIL:empty")
 elif _OUT.getvalue().strip() != ${JSON.stringify(expected)}:
     _print("FAIL:output")
@@ -83,6 +87,10 @@ else:
     _print("OK")`;
       const r = await window.PyRunner.runCheck("",check,inputs,code);
       if (!r.ok) {
+        if (r.detail?.startsWith("FAIL:field:")) {
+          const key = r.detail.slice(11);
+          return {ok:false, message:t("Revisa el nombre, el tipo y el valor de ","Check the name, type and value of ")+key+" = "+JSON.stringify(q.fields[key])};
+        }
         if (r.detail==="FAIL:empty") return {retry:true, message:t("Escribe un programa que muestre el resultado.","Write a program that displays the result.")};
         if (r.detail?.includes("error_usuario")) return {retry:true, message:r.detail.replace("FAIL:error_usuario ","")};
         if (r.detail?.includes("FAIL:check")) throw Error("check");

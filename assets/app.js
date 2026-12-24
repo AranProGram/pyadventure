@@ -326,7 +326,10 @@
     $("finalExam").disabled = !ready;
     $("finalExam").textContent = ready ? examLabel("final") :
       tr("Examen final · Completa las actividades y sus exámenes", "Final exam · Complete all activities and their exams");
-    $("menuContinue").querySelector("span").textContent = ready ? tr("Examen final","Final exam") : needsExam(pending) ? tr("Examen pendiente","Pending exam") : window.t("menu.continue");
+    const action = $("menuContinue").querySelector("span");
+    if (ready) action.textContent = tr("Examen final","Final exam");
+    else if (needsExam(pending)) action.textContent = tr("Examen pendiente","Pending exam");
+    else action.textContent = window.t(allXP ? "menu.continue" : "menu.start");
   }
   function tr(es, en){ return state.settings.lang === "en" ? en : es; }
   function needsExam(lesson){
@@ -473,7 +476,6 @@
     if (next) { openLesson(next.id); if (needsExam(next)) takeExam(next.id); }
     else takeExam("final");
   });
-  $("menuStart").addEventListener("click", ()=> openLesson(window.LESSONS[0].id));
   $("showModules").onclick = () => $("modulesDialog").showModal();
   $("switchProfile").onclick = $("profileSwitch").onclick = async () => {
     if (!await account.queue() &&
@@ -629,7 +631,44 @@
     renderHistory(id);
     $("theory").innerHTML = lang === "en" ? (L.theoryEn || L.theory || "") : (L.theory || "");
     const english = window.LESSON_ENGLISH[L.id];
-    if (lang === "en" && english) {
+    if (L.task) {
+      const box = $("exerciseBox");
+      const heading = document.createElement("div");
+      heading.className = "ex-title";
+      heading.textContent = L.id==="m8_e1" ? tr("Proyecto final","Final project") :
+        L.exam ? tr("Examen","Exam") : tr("Ejercicio","Challenge");
+      const instruction = document.createElement("p");
+      instruction.textContent = L.task[lang==="en" ? 1 : 0];
+      box.replaceChildren(heading,instruction);
+      if (L.values) {
+        const table = document.createElement("table");
+        table.className = "exercise-values";
+        const head = table.createTHead().insertRow();
+        for (const title of [L.id==="m8_e1" ? tr("Clave","Key") : "Variable",tr("Valor inicial","Starting value")]){
+          const th = document.createElement("th");
+          th.scope = "col";
+          th.textContent = title;
+          head.append(th);
+        }
+        const body = table.createTBody();
+        for (const [key,value] of Object.entries(L.values)){
+          const row = body.insertRow();
+          for (const item of [key,value]){
+            const code = document.createElement("code");
+            code.textContent = item;
+            row.insertCell().append(code);
+          }
+        }
+        box.append(table);
+      }
+      if (L.expected) {
+        const label = document.createElement("strong");
+        label.textContent = tr("Salida esperada","Expected output");
+        const pre = document.createElement("pre");
+        pre.textContent = L.expected;
+        box.append(label,pre);
+      }
+    } else if (lang === "en" && english) {
       const heading = document.createElement("div");
       heading.className = "ex-title";
       heading.textContent = L.id==="m8_e1" ? "Final project" : L.exam ? "🎯 Exam" : "🎯 Challenge";
@@ -638,6 +677,14 @@
       $("exerciseBox").replaceChildren(heading, instructions);
     } else {
       $("exerciseBox").innerHTML = L.exercise || "";
+    }
+    const sample = L.checks.find(c=>c.setup)?.setup.match(/_INPUTS\s*=\s*(\[[^\]]+\])/);
+    if (sample) {
+      const title = document.createElement("strong");
+      title.textContent = tr("Ejemplo de entrada · un dato por línea","Sample input · one value per line");
+      const data = document.createElement("pre");
+      data.textContent = JSON.parse(sample[1]).join("\n");
+      $("exerciseBox").append(title,data);
     }
     const taskTitle = $("exerciseBox").querySelector(".ex-title");
     if (taskTitle) taskTitle.textContent = taskTitle.textContent.replace(/^🎯\s*/, "");
@@ -779,7 +826,7 @@
     for (const [checkIndex, c] of L.checks.entries()){
       const chip = document.createElement("span");
       chip.className = "chip";
-      const label = state.settings.lang === "en" ? (window.LESSON_ENGLISH[L.id]?.[1][checkIndex] || c.label) : c.label;
+      const label = state.settings.lang === "en" ? (c.labelEn || window.LESSON_ENGLISH[L.id]?.[1][checkIndex] || c.label) : c.label;
       chip.textContent = "⏳ " + label;
       $("checkBar").appendChild(chip);
 
@@ -797,8 +844,12 @@
       const userCopy = code;     // we re-exec this inside an isolated namespace
       const r = await window.PyRunner.runCheck(setupPy, c.py, inputs, userCopy);
       chip.className = "chip " + (r.ok ? "pass" : "fail");
-      chip.textContent = (r.ok ? "✓ " : "✗ ") + label +
-        (r.ok ? "" : " — " + (state.settings.lang === "en" ? tr("Revisa el resultado", "Check your output") : r.detail.replace(/^FAIL:/,"")));
+      let detail = tr("Revisa el resultado", "Check your output");
+      if (c.field && r.detail==="FAIL:missing") detail = tr("Falta esta variable","Missing variable");
+      else if (c.field && r.detail?.startsWith("FAIL:type:")) detail = tr("Tipo esperado","Expected type")+" · "+r.detail.slice(10);
+      else if (c.field && r.detail==="FAIL:value") detail = tr("Revisa el valor","Check the value");
+      else if (state.settings.lang!=="en" && r.detail?.startsWith("FAIL:")) detail = r.detail.slice(5);
+      chip.textContent = (r.ok ? "✓ " : "✗ ") + label + (r.ok ? "" : " — " + detail);
 
       results.push(chip.textContent);
       if (!r.ok) allOK = false;

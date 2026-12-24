@@ -25,7 +25,7 @@ window.PVTasks = {};
     "Asigna cada dato a un nombre sin espacios. Solo el texto necesita comillas. Pasa los tres nombres a una misma llamada, separados por comas.",
     "Assign each value to a name without spaces. Only text needs quotes. Pass all three names to one call, separated by commas.",
     "¿Qué operador asigna un valor a una variable?", "Which operator assigns a value?", ["=","==","!="],
-    "Guarda @ en una variable y muestra su valor seguido de 20 en una línea.", "Store @ in a variable and display its value followed by 20 on one line.",names,"Assign print",x=>x+" 20");
+    "Guarda el texto «@» en la variable nombre y muestra su valor seguido de 20 en una línea.", "Store the string “@” in nombre and display its value followed by 20 on one line.",names,"Assign print",x=>x+" 20");
   add("m1_l2",
     "Compara un número escrito con y sin comillas. Para el booleano usa la inicial mayúscula. Muestra el tipo de cada variable, no su valor.",
     "Compare a number with and without quotes. Capitalize the boolean. Display each variable’s type instead of its value.",
@@ -40,7 +40,7 @@ window.PVTasks = {};
     "Dibuja primero los dos bordes. Intercala cuatro líneas con etiquetas y variables. Cuenta los espacios de cada campo y comprueba que hay seis líneas.",
     "Start with the borders. Insert four labeled lines with variables. Count the spaces in each field and verify six lines.",
     "¿Qué prefijo permite insertar variables entre llaves?", "Which prefix interpolates variables inside braces?", ["f","r","b"],
-    "Crea una variable con @ y usa una f-string para imprimir la tarjeta ID | @ | 12.", "Store @ in a variable and print the card ID | @ | 12 with an f-string.",names,"Assign FormattedValue",x=>"ID | "+x+" | 12");
+    "Guarda el texto «@» en nombre y usa una f-string para imprimir la tarjeta ID | @ | 12.", "Store the string “@” in nombre and print the card ID | @ | 12 with an f-string.",names,"Assign FormattedValue",x=>"ID | "+x+" | 12");
   add("m2_l1",
     "Distingue el cociente real, el entero y lo que sobra. Comprueba que el cociente entero multiplicado por el divisor más el resto recupera 17. Para elevar usa dos asteriscos.",
     "Separate true quotient, floor quotient and remainder. Check that the floor quotient times the divisor plus the remainder gives 17. Use two stars for powers.",
@@ -110,7 +110,7 @@ window.PVTasks = {};
     "Pon a la izquierda tantos nombres como valores tenga la tupla. Respeta el orden antes de componer la línea con paréntesis y guion.",
     "Use as many names on the left as values in the tuple. Match their order before formatting parentheses and the dash.",
     "¿Qué colección ordenada es inmutable?", "Which ordered collection is immutable?", ["tuple","list","dict"],
-    "Desempaqueta ('@', 8) en dos variables y muestra el número seguido del nombre con un espacio.", "Unpack ('@', 8) into two variables. Print the number followed by the name with a space.",names,"Tuple Assign",x=>"8 "+x);
+    "Desempaqueta ('@', 8) en nombre y edad y muestra el número seguido del nombre con un espacio.", "Unpack ('@', 8) into nombre and edad. Print the number followed by the name with a space.",names,"Tuple Assign",x=>"8 "+x);
   add("m5_e1",
     "Separa la numeración visible de los índices internos. La segunda tarea tiene índice 1. Bórrala antes de ordenar y vuelve a enumerar desde 1.",
     "Distinguish displayed numbering from list indices. The second task has index 1. Delete it before sorting and enumerate again from 1.",
@@ -171,6 +171,10 @@ window.PVTasks = {};
     "Define Libro, build the initial catalog and iterate over its keys. Then read new details, insert the object and count the keys.",
     "¿Qué función cuenta las claves de un catálogo?", "Which function counts catalog keys?", ["len","sum","min"],
     "Crea una clase Libro que guarde un título. Usa un diccionario para asociar la clave @ a un Libro con título Py. Lee la clave e imprime el título o X si falta.", "Define a Libro class storing a title. Use a dictionary mapping @ to a Libro titled Py. Read a key and print its title or X if absent.",names,"ClassDef Dict input Attribute",x=>[[[x],"Py"],[["Z"],"X"]]);
+  // These names and types are part of the written instructions.
+  tasks.m1_l1.fields = tasks.m1_e1.fields = x=>({nombre:x});
+  tasks.m1_l3.fields = tasks.m2_l2.fields = x=>({n:x});
+  tasks.m5_l3.fields = x=>({nombre:x,edad:8});
   tasks.final = {
     write:["Define una función que reciba una lista de enteros y devuelva la suma de los que sean mayores o iguales a @. Lee una línea con enteros separados por espacios, llama a la función e imprime el resultado. Si ninguno cumple, imprime 0.",
     "Define a function that takes a list of integers and returns the sum of those at least @. Read a line of space-separated integers, call the function and print the result. Print 0 when none qualify."],
