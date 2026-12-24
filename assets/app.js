@@ -634,14 +634,6 @@
         saveJSON(STORE.prog, state.progress);
         toast(window.t("toast.xp",{xp:L.xp}));
         renderSidebar();
-        const next = window.LESSONS[window.LESSONS.findIndex(item => item.id === L.id) + 1];
-        if (next && isUnlocked(next.id)) {
-          const advance = document.createElement("button");
-          advance.className = "primary";
-          advance.textContent = window.t("journey.next");
-          advance.addEventListener("click", () => goLesson(next.id));
-          $("checkBar").appendChild(advance);
-        }
       } else {
         toast(window.t("toast.all_pass"));
       }

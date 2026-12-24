@@ -43,8 +43,25 @@
 .pane h3 .glyph,.work-history .glyph { color:var(--accent); width:20px; height:20px }
 /* Lectura y práctica */
 #screen-lesson .theory-pane { border:0; background:none; padding-top:10px; overflow-wrap:anywhere }
-#screen-lesson .lesson-brief { margin:18px 0 0; padding:15px 18px; border:0; background:var(--tint); border-radius:14px }
-.lesson-brief .eyebrow-label { color:var(--accent); font-size:11px; letter-spacing:1.4px }
+#screen-lesson .lesson-brief {
+  --brief-title: #41259b;
+  margin: 18px 0 0;
+  padding: 15px 18px;
+  color: #17152b;
+  background: #fff;
+  border: 1px solid #c8bff4;
+  border-inline-start: 4px solid var(--accent);
+  border-radius: 14px;
+}
+[data-theme=dark] #screen-lesson .lesson-brief {
+  --brief-title: #d3c9ff;
+  color: #faf9ff;
+  background: #24203e;
+  border-color: #59517e;
+  border-inline-start-color: var(--accent);
+}
+.lesson-brief .eyebrow-label { color:var(--brief-title); font-size:13px; letter-spacing:1px }
+#lessonNote { color:inherit; font-size:16px; line-height:1.6 }
 #theory { padding:12px 0; font-size:15px; line-height:1.75 }
 #theory h4 { color:var(--text); margin-top:10px }
 #theory pre { background:var(--panel); padding:14px; border-radius:12px }
