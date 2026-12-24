@@ -26,7 +26,7 @@
     progress: {},
     drafts: {},
     currentLessonId: null,
-    showLessonList: false,
+    showLessonList: true,
   };
 
   /* ---------------------- BOOT ---------------------- */
@@ -119,25 +119,53 @@
   }
   function renderModulesGrid(){
     const grid = $("modulesGrid");
-    grid.innerHTML = "";
+    grid.replaceChildren();
     const lang = state.settings.lang;
-    window.MODULES.forEach(mod=>{
-      const doneCount = mod.lessons.filter(L=> state.progress[L.id]?.done).length;
-      const card = document.createElement("div");
+    const done = window.LESSONS.filter(L => state.progress[L.id]?.done).length;
+    $("menuProgress").textContent = window.t("journey.progress", {done, total:window.LESSONS.length});
+    $("menuProgressFill").style.width = (100 * done / window.LESSONS.length) + "%";
+    window.MODULES.forEach((mod, index) => {
+      const completed = mod.lessons.filter(L => state.progress[L.id]?.done).length;
+      const card = document.createElement("details");
       card.className = "module-card";
-      card.innerHTML = `
-        <div class="m-head">
-          <span class="m-icon">${mod.icon}</span>
-          <span class="badge">${doneCount} / ${mod.lessons.length}</span>
-        </div>
-        <h3>${lang === "en" ? mod.titleEn : mod.title}</h3>
-        <div class="m-desc">${lang === "en" ? mod.descEn : mod.desc}</div>
-        <div class="m-meta">
-          <span>⭐ ${sumXP(mod.lessons)} XP</span>
-          <div class="progress-mini"><span style="width:${(100*doneCount/mod.lessons.length).toFixed(0)}%"></span></div>
-        </div>`;
-      card.onclick = ()=> openLesson(mod.lessons[0].id);
-      grid.appendChild(card);
+      const head = document.createElement("summary");
+      head.className = "module-summary";
+      const icon = document.createElement("span");
+      icon.className = "module-icon";
+      icon.textContent = mod.icon;
+      const label = document.createElement("span");
+      label.className = "module-label";
+      const number = document.createElement("small");
+      number.textContent = window.t("ui.module") + " " + String(index + 1).padStart(2, "0");
+      const title = document.createElement("strong");
+      title.textContent = lang === "en" ? mod.titleEn : mod.title;
+      label.append(number, title);
+      const badge = document.createElement("span");
+      badge.className = "badge";
+      badge.textContent = completed + " / " + mod.lessons.length;
+      head.append(icon, label, badge);
+      const desc = document.createElement("p");
+      desc.className = "m-desc";
+      desc.textContent = lang === "en" ? mod.descEn : mod.desc;
+      const list = document.createElement("div");
+      list.className = "module-lessons";
+      mod.lessons.forEach((L, lessonIndex) => {
+        const button = document.createElement("button");
+        button.className = "module-lesson";
+        const marker = document.createElement("span");
+        marker.className = "lesson-marker";
+        marker.textContent = state.progress[L.id]?.done ? "✓" : String(lessonIndex + 1).padStart(2, "0");
+        const name = document.createElement("span");
+        name.textContent = lang === "en" ? L.titleEn : L.title;
+        const arrow = document.createElement("span");
+        arrow.className = "lesson-arrow";
+        arrow.textContent = "↗";
+        button.append(marker, name, arrow);
+        button.addEventListener("click", () => openLesson(L.id));
+        list.append(button);
+      });
+      card.append(head, desc, list);
+      grid.append(card);
     });
   }
   function sumXP(lessons){ return lessons.reduce((s,L)=>s+L.xp,0); }
@@ -170,9 +198,8 @@
     applyLang(state.settings.lang); saveSettings(state.settings);
     renderMenu();
     if (state.currentLessonId){
-      const draft = $("code").value;
+      saveCurrentDraft();
       renderLesson(state.currentLessonId);
-      $("code").value = draft;
     }
   }
   function toggleTheme(){
@@ -197,22 +224,36 @@
   }
 
   function renderSidebar(){
-    const ul = $("lessonList");
-    ul.innerHTML = "";
-    ul.classList.toggle("collapsed", !state.showLessonList);
+    const list = $("lessonList");
+    list.replaceChildren();
+    list.classList.toggle("collapsed", !state.showLessonList);
     $("btnToggleLessons").textContent = window.t(state.showLessonList ? "lesson.hide_lessons" : "lesson.show_lessons");
     const lang = state.settings.lang;
-    window.LESSONS.forEach(L=>{
-      const li = document.createElement("div");
-      li.className = "lesson-item" + (L.id===state.currentLessonId?" active":"") + (state.progress[L.id]?.done?" done":"");
-      const title = L.title?.[lang] || L.title;
-      li.innerHTML = `<div class="num">${state.progress[L.id]?.done ? "✓" : ""}</div>
-        <div><div class="title">${title}</div><div class="xp">⭐ ${L.xp} XP${L.exam ? " · " + window.t("ui.exam") : ""}</div></div>`;
-      li.onclick = ()=> renderLesson(L.id);
-      ul.appendChild(li);
+    window.MODULES.forEach((mod, index) => {
+      const group = document.createElement("details");
+      group.className = "sidebar-group";
+      group.open = mod.lessons.some(L => L.id === state.currentLessonId);
+      const heading = document.createElement("summary");
+      heading.textContent = String(index + 1).padStart(2, "0") + " · " + (lang === "en" ? mod.titleEn : mod.title);
+      group.append(heading);
+      mod.lessons.forEach(L => {
+        const button = document.createElement("button");
+        button.className = "lesson-item" + (L.id === state.currentLessonId ? " active" : "") + (state.progress[L.id]?.done ? " done" : "");
+        if (L.id === state.currentLessonId) button.setAttribute("aria-current", "step");
+        const marker = document.createElement("span");
+        marker.className = "num";
+        marker.textContent = state.progress[L.id]?.done ? "✓" : "·";
+        const title = document.createElement("span");
+        title.className = "title";
+        title.textContent = lang === "en" ? L.titleEn : L.title;
+        button.append(marker, title);
+        button.addEventListener("click", () => goLesson(L.id));
+        group.append(button);
+      });
+      list.append(group);
     });
     $$progressUI();
-    $("lessonAvatar").src = window.AVATARS[state.user.avatar||0];
+    $("lessonAvatar").src = window.AVATARS[state.user.avatar || 0];
     $("lessonName").textContent = state.user.name;
     $("lessonXp").textContent = computeTotalXP();
   }
@@ -229,7 +270,22 @@
     const L = window.LESSONS.find(x=>x.id===id);
     if (!L) return;
     const lang = state.settings.lang;
-    $("lessonTitle").textContent = (L.title?.[lang] || L.title) + (L.exam ? "  ·  " + window.t("ui.exam") : "");
+    const index = window.LESSONS.findIndex(x => x.id === id);
+    const moduleIndex = window.MODULES.findIndex(m => m.id === L.moduleId);
+    $("lessonTitle").textContent = (lang === "en" ? L.titleEn : L.title) + (L.exam ? " · " + window.t("ui.exam") : "");
+    $("lessonMeta").textContent = window.t("ui.module") + " " + String(moduleIndex + 1).padStart(2, "0") + " · " + (index + 1) + " / " + window.LESSONS.length;
+    const note = window.LESSON_NOTES[L.id];
+    $("lessonNote").textContent = note ? note[lang === "en" ? 1 : 0] : "";
+    const brief = $("lessonNote").parentElement;
+    if (brief.animate && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      brief.getAnimations().forEach(animation => animation.cancel());
+      brief.animate([
+        {opacity:0, transform:"perspective(800px) translateY(8px) rotateX(5deg)"},
+        {opacity:1, transform:"perspective(800px) translateY(0) rotateX(0)"}
+      ], {duration:320, easing:"ease-out"});
+    }
+    $("prevLesson").disabled = index === 0;
+    $("nextLesson").disabled = index === window.LESSONS.length - 1;
     $("theory").innerHTML = lang === "en" ? (L.theoryEn || L.theory || "") : (L.theory || "");
     $("exerciseBox").innerHTML = lang === "en" ? (L.exerciseEn || L.exercise || "") : (L.exercise || "");
     const draft = state.drafts[id];
@@ -308,6 +364,14 @@
         saveJSON(STORE.prog, state.progress);
         toast(window.t("toast.xp",{xp:L.xp}));
         renderSidebar();
+        const next = window.LESSONS[window.LESSONS.findIndex(item => item.id === L.id) + 1];
+        if (next) {
+          const advance = document.createElement("button");
+          advance.className = "primary";
+          advance.textContent = window.t("journey.next");
+          advance.addEventListener("click", () => goLesson(next.id));
+          $("checkBar").appendChild(advance);
+        }
       } else {
         toast(window.t("toast.all_pass"));
       }
@@ -349,12 +413,37 @@
     saveJSON(STORE.drafts, state.drafts);
   }
   function onMenu(){
+    saveCurrentDraft();
+    state.currentLessonId = null;
+    $("screen-lesson").classList.remove("show-sidebar");
     showScreen("screen-menu");
     renderMenu();
   }
   function toggleSidebar(){
-    document.querySelector(".sidebar").classList.toggle("collapsed");
+    const open = $("screen-lesson").classList.toggle("show-sidebar");
+    $("btnSidebarMobile").setAttribute("aria-expanded", String(open));
   }
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && $("screen-lesson").classList.contains("show-sidebar")) toggleSidebar();
+  });
+  function goLesson(id){
+    if (!id) return;
+    if (state.currentLessonId) saveCurrentDraft();
+    $("screen-lesson").classList.remove("show-sidebar");
+    $("btnSidebarMobile").setAttribute("aria-expanded", "false");
+    renderLesson(id);
+    $("screen-lesson").querySelector(".main").scrollTop = 0;
+  }
+  $("btnSidebarMobile").onclick = toggleSidebar;
+  $("sidebarBackdrop").onclick = toggleSidebar;
+  $("prevLesson").onclick = () => {
+    const index = window.LESSONS.findIndex(L => L.id === state.currentLessonId);
+    if (index > 0) goLesson(window.LESSONS[index - 1].id);
+  };
+  $("nextLesson").onclick = () => {
+    const index = window.LESSONS.findIndex(L => L.id === state.currentLessonId);
+    if (index >= 0 && index < window.LESSONS.length - 1) goLesson(window.LESSONS[index + 1].id);
+  };
   $("btnToggleLessons").addEventListener("click", ()=>{
     state.showLessonList = !state.showLessonList;
     $("lessonList").classList.toggle("collapsed", !state.showLessonList);
