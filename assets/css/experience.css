@@ -403,8 +403,20 @@ button:focus-visible, a:focus-visible, summary:focus-visible, textarea:focus-vis
   border-color: var(--action);
 }
 .avatar-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.avatar-grid button { min-width: 0; padding: 3px; }
-.avatar-grid img { width: min(100%, 48px); height: auto; }
+.avatar-grid button { min-width: 0; padding: 0; position: relative; }
+.avatar-grid img { width: 100%; height: auto; border-radius: 12px; }
+.avatar-grid button.selected { box-shadow: 0 0 0 1px var(--accent); }
+.avatar-grid button.selected::after {
+  content: "";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--action) center / 14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8l3 3 7-7' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
 #setupStart { margin-top: 18px; width: 100%; }
 .setup-field :is(input, select) { font: inherit; }
 #screen-menu.active {
