@@ -9,10 +9,45 @@ window.PVExam = (() => {
     }
     return items;
   };
+  function size(id) {
+    return id==="final" ? window.LESSONS.length+1 :
+      window.MODULES.find(m=>m.id===id).lessons.length*2+1;
+  }
+  function submitted(mod, progress) {
+    const scores = progress._exams || {};
+    // Credit learners who already submitted every former lesson exam.
+    return scores[mod.id]!=null || mod.lessons.every(l=>scores[l.id]!=null);
+  }
+  function nextStep(progress) {
+    for (const mod of window.MODULES) {
+      const lesson = mod.lessons.find(l=>!progress[l.id]?.done);
+      if (lesson) return {lesson};
+      if (!submitted(mod,progress)) return {exam:mod.id};
+    }
+    return {exam:"final"};
+  }
+  function canTake(id, progress) {
+    for (const mod of window.MODULES) {
+      if (!mod.lessons.every(l=>progress[l.id]?.done)) return false;
+      if (mod.id===id) return true;
+      if (!submitted(mod,progress)) return false;
+    }
+    return id==="final";
+  }
+  function unlocked(id,progress) {
+    for (const mod of window.MODULES) {
+      for (const lesson of mod.lessons) {
+        if (lesson.id===id) return true;
+        if (!progress[lesson.id]?.done) return false;
+      }
+      if (!submitted(mod,progress)) return false;
+    }
+    return false;
+  }
   function build(id, model, en) {
     const t = (es,english) => en ? english : es;
     const final = id === "final";
-    const lessons = final ? window.LESSONS : window.LESSONS.filter(l=>l.id===id);
+    const lessons = final ? window.LESSONS : window.MODULES.find(m=>m.id===id).lessons;
     const questions = [];
     lessons.forEach((lesson,i)=>{
       const rows = window.EXAM_BANK[lesson.id];
@@ -45,7 +80,7 @@ window.PVExam = (() => {
         });
       }
     });
-    const task = window.PVTasks[id];
+    const task = window.PVTasks[final ? "final" : lessons.at(-1-model).id];
     const x = task.target[model];
     const data = task.tests(x);
     const cases = (Array.isArray(data) ? data : [[[],data]]).map(([input,out])=>[input,String(out)]);
@@ -103,7 +138,8 @@ else:
     return {ok:true,message:t("Tu programa supera las pruebas.","Your program passes the tests.")};
   }
 
-  function start({id, suffix, en, finish, advance, nextLabel}) {
+  function start({id, suffix, en, finish, advance, nextLabel, getProgress}) {
+    if (!getProgress || !canTake(id,getProgress())) return;
     const t = (es,english) => en ? english : es;
     const key = "pv_exam_model"+suffix+"/"+id;
     const prev = localStorage.getItem(key);
@@ -116,7 +152,7 @@ else:
     const attempt = {};
     dialog.attempt = attempt;
     const final = id==="final";
-    const title = final ? t("Examen final","Final exam") : t("Examen de lección","Lesson exam");
+    const title = final ? t("Examen final","Final exam") : t("Examen de módulo","Module exam")+" · "+String(window.MODULES.findIndex(m=>m.id===id)+1).padStart(2,"0");
     const version = t("Modelo ","Model ")+"ABC"[model];
     function el(tag, text, cls) {
       const node = document.createElement(tag);
@@ -214,7 +250,7 @@ else:
       dialog.append(el("h3",score+" / "+list.length+" · "+Math.round(score*100/list.length)+"%","exam-score"),
         el("p",t("Mejor resultado","Best score")+" · "+best+" / "+list.length));
       const actions = el("div",undefined,"exam-actions");
-      actions.append(button(t("Otro modelo","Try another model"),()=>start({id,suffix,en,finish,advance,nextLabel})),
+      actions.append(button(t("Otro modelo","Try another model"),()=>start({id,suffix,en,finish,advance,nextLabel,getProgress})),
         button(nextLabel,()=>{dialog.close();advance();},"exam-primary"));
       dialog.append(actions,el("h3",t("Revisa tus respuestas","Review your answers")));
       list.forEach((q,i)=>{
@@ -230,5 +266,5 @@ else:
     }
     show();
   }
-  return {start,build,grade};
+  return {start,build,grade,size,submitted,canTake,nextStep,unlocked};
 })();

@@ -11,24 +11,24 @@
   const TT = {
     /* module ~ first letters */
     m0_l1:"Tu primer programa",     m0_l2:"Saludar al mundo",     m0_l3:"Errores que enseñan",
-    m1_l1:"Variables y nombres",    m1_l2:"Tipos de datos",        m1_l3:"f-strings",               m1_e1:"Examen · Tarjeta de presentación",
-    m2_l1:"Aritmética",             m2_l2:"Comparaciones y lógica",m2_l3:"Pedir datos al usuario",  m2_e1:"Examen · Conversor de temperatura",
-    m3_l1:"if / elif / else",       m3_l2:"Bucles for",            m3_l3:"Bucles while",            m3_e1:"Examen · Calculadora de IMC",
-    m4_l1:"Manipular cadenas",      m4_l2:"Slice, split, join",    m4_e1:"Examen · Validador de contraseñas",
-    m5_l1:"Listas",                 m5_l2:"Recorrer listas",       m5_l3:"Tuplas y desempaquetado", m5_e1:"Examen · Lista de tareas",
-    m6_l1:"Diccionarios",           m6_l2:"Conjuntos (sets)",      m6_e1:"Examen · Agenda de contactos",
-    m7_l1:"Funciones",              m7_l2:"Parámetros y retorno",  m7_l3:"try/except",              m7_e1:"Examen · Cajero automático",
+    m1_l1:"Variables y nombres",    m1_l2:"Tipos de datos",        m1_l3:"f-strings",               m1_e1:"Práctica · Tarjeta de presentación",
+    m2_l1:"Aritmética",             m2_l2:"Comparaciones y lógica",m2_l3:"Pedir datos al usuario",  m2_e1:"Práctica · Conversor de temperatura",
+    m3_l1:"if / elif / else",       m3_l2:"Bucles for",            m3_l3:"Bucles while",            m3_e1:"Práctica · Calculadora de IMC",
+    m4_l1:"Manipular cadenas",      m4_l2:"Slice, split, join",    m4_e1:"Práctica · Validador de contraseñas",
+    m5_l1:"Listas",                 m5_l2:"Recorrer listas",       m5_l3:"Tuplas y desempaquetado", m5_e1:"Práctica · Lista de tareas",
+    m6_l1:"Diccionarios",           m6_l2:"Conjuntos (sets)",      m6_e1:"Práctica · Agenda de contactos",
+    m7_l1:"Funciones",              m7_l2:"Parámetros y retorno",  m7_l3:"try/except",              m7_e1:"Práctica · Cajero automático",
     m8_l1:"Leer y escribir archivos",m8_l2:"Módulos y librerías",  m8_l3:"Clases y objetos",        m8_e1:"Proyecto final · El gran programa"
   };
   const TT_EN = {
     m0_l1:"Your first program",     m0_l2:"Say hello to the world",m0_l3:"Errors that teach",
-    m1_l1:"Variables & names",      m1_l2:"Data types",            m1_l3:"f-strings",                m1_e1:"Exam · ID card",
-    m2_l1:"Arithmetic",             m2_l2:"Comparisons & logic",   m2_l3:"Reading user input",       m2_e1:"Exam · Temperature converter",
-    m3_l1:"if / elif / else",       m3_l2:"for loops",             m3_l3:"while loops",              m3_e1:"Exam · BMI calculator",
-    m4_l1:"Manipulating strings",   m4_l2:"Slice, split, join",    m4_e1:"Exam · Password validator",
-    m5_l1:"Lists",                  m5_l2:"Iterating lists",       m5_l3:"Tuples & unpacking",       m5_e1:"Exam · To-do list",
-    m6_l1:"Dictionaries",           m6_l2:"Sets",                  m6_e1:"Exam · Contact book",
-    m7_l1:"Functions",              m7_l2:"Parameters & return",   m7_l3:"try/except",               m7_e1:"Exam · ATM machine",
+    m1_l1:"Variables & names",      m1_l2:"Data types",            m1_l3:"f-strings",                m1_e1:"Practice · ID card",
+    m2_l1:"Arithmetic",             m2_l2:"Comparisons & logic",   m2_l3:"Reading user input",       m2_e1:"Practice · Temperature converter",
+    m3_l1:"if / elif / else",       m3_l2:"for loops",             m3_l3:"while loops",              m3_e1:"Practice · BMI calculator",
+    m4_l1:"Manipulating strings",   m4_l2:"Slice, split, join",    m4_e1:"Practice · Password validator",
+    m5_l1:"Lists",                  m5_l2:"Iterating lists",       m5_l3:"Tuples & unpacking",       m5_e1:"Practice · To-do list",
+    m6_l1:"Dictionaries",           m6_l2:"Sets",                  m6_e1:"Practice · Contact book",
+    m7_l1:"Functions",              m7_l2:"Parameters & return",   m7_l3:"try/except",               m7_e1:"Practice · ATM machine",
     m8_l1:"Reading & writing files",m8_l2:"Modules & libraries",   m8_l3:"Classes & objects",        m8_e1:"Final project · The big program"
   };
 
@@ -111,10 +111,10 @@ else:
         "Use both variables in an f-string. Calculate the age in five years without changing edad.",
         "Ana, en 5 años tendrás 34.") },
 
-    { id:"m1_e1", exam:true, title:TT.m1_e1, titleEn:TT_EN.m1_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m1_e1", practice:true, title:TT.m1_e1, titleEn:TT_EN.m1_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 1</h4><p>Integra variables, tipos y f-strings en una tarjeta de identificación en 6 líneas.</p>",
-      theoryEn:"<h4>Exam · Module 1</h4><p>Combine variables, types and f-strings.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Integra variables, tipos y f-strings en una tarjeta de identificación en 6 líneas.</p>",
+      theoryEn:"<h4>Module practice</h4><p>Combine variables, types and f-strings.</p>",
       ...fixed({"nombre": "\"Ada Lovelace\"", "edad": "36", "ciudad": "\"Londres\"", "oficio": "\"Matemática\""},
         "Crea las cuatro variables e imprime la tarjeta en seis líneas. Respeta los bordes, los espacios y las tildes.",
         "Create all four variables and print the six-line card. Match the borders, spacing and accents.",
@@ -147,12 +147,12 @@ else:
       checks:mk([{label:"Input 2000 → 26 años",setup:'_INPUTS = ["2000"]',py:'_print("OK" if "Tienes 26 años." in _OUT.getvalue() else "FAIL")'},
                  {label:"Input 1990 → 36 años",setup:'_INPUTS = ["1990"]',py:'_print("OK" if "Tienes 36 años." in _OUT.getvalue() else "FAIL")'}]) },
 
-    { id:"m2_e1", exam:true, title:TT.m2_e1, titleEn:TT_EN.m2_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m2_e1", practice:true, title:TT.m2_e1, titleEn:TT_EN.m2_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 2</h4><p>Combina <code>input()</code> y aritmética en un conversor de temperatura bidireccional.</p>",
-      theoryEn:"<h4>Exam · Module 2</h4><p>Bidirectional temperature converter.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Pide primero <code>F</code> o <code>C</code> y luego un valor. Si F, convierte a Celsius; si C, a Fahrenheit. Muestra 2 decimales en el resultado.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>Bidirectional temperature converter.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Combina <code>input()</code> y aritmética en un conversor de temperatura bidireccional.</p>",
+      theoryEn:"<h4>Module practice</h4><p>Bidirectional temperature converter.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Práctica</div><p>Pide primero <code>F</code> o <code>C</code> y luego un valor. Si F, convierte a Celsius; si C, a Fahrenheit. Muestra 2 decimales en el resultado.</p>",
+      exerciseEn:"<div class=\"ex-title\">🎯 Practice</div><p>Bidirectional temperature converter.</p>",
       checks:mk([{label:"F=100 → 37.78°C",setup:'_INPUTS = ["F","100"]',py:'_print("OK" if "37.78" in _OUT.getvalue() else "FAIL")'},
                  {label:"C=0 → 32.00°F",  setup:'_INPUTS = ["C","0"]',  py:'_print("OK" if "32.00" in _OUT.getvalue() else "FAIL")'}]) }
   ];
@@ -182,12 +182,12 @@ else:
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Use while to print 1..10.</p>",
       checks:mk([{label:"1..10",py:'lines=[l.strip() for l in _OUT.getvalue().splitlines() if l.strip()];_print("OK" if lines==[str(i) for i in range(1,11)] else f"FAIL:{lines!r}")'}]) },
 
-    { id:"m3_e1", exam:true, title:TT.m3_e1, titleEn:TT_EN.m3_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m3_e1", practice:true, title:TT.m3_e1, titleEn:TT_EN.m3_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 3</h4><p>Calculadora de IMC con categorías.</p>",
-      theoryEn:"<h4>Exam · Module 3</h4><p>BMI calculator.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Pide peso (kg) y altura (m), calcula IMC y clasifica: &lt;18.5 Bajo peso, &lt;25 Normal, &lt;30 Sobrepeso, ≥30 Obesidad. IMC con 2 decimales.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>BMI calculator with categories.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Calculadora de IMC con categorías.</p>",
+      theoryEn:"<h4>Module practice</h4><p>BMI calculator.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Práctica</div><p>Pide peso (kg) y altura (m), calcula IMC y clasifica: &lt;18.5 Bajo peso, &lt;25 Normal, &lt;30 Sobrepeso, ≥30 Obesidad. IMC con 2 decimales.</p>",
+      exerciseEn:"<div class=\"ex-title\">🎯 Practice</div><p>BMI calculator with categories.</p>",
       checks:mk([{label:"70kg 1.75m → 22.86 Normal",setup:'_INPUTS=["70","1.75"]',py:'_print("OK" if "22.86" in _OUT.getvalue() and "Normal" in _OUT.getvalue() else "FAIL")'},
                  {label:"90kg 1.70m → 31.14 Obesidad",setup:'_INPUTS=["90","1.70"]',py:'_print("OK" if "31.14" in _OUT.getvalue() and "Obesidad" in _OUT.getvalue() else "FAIL")'}]) }
   ];
@@ -210,12 +210,12 @@ else:
         "Keep the sentence in s. Print the word count, then the first three words joined by underscores on the next line.",
         "4\nAprendiendo_Python_desde") },
 
-    { id:"m4_e1", exam:true, title:TT.m4_e1, titleEn:TT_EN.m4_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m4_e1", practice:true, title:TT.m4_e1, titleEn:TT_EN.m4_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 4</h4><p>Validador de contraseñas con reglas múltiples.</p>",
-      theoryEn:"<h4>Exam · Module 4</h4><p>Password validator.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Pide una contraseña. Recházala si &lt;8 caracteres, sin mayúsculas o sin dígitos. Si falla, imprime <code>Inválida</code> seguido del motivo. Si cumple las reglas, imprime <code>Contraseña fuerte ✓</code>.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>Password validator.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Validador de contraseñas con reglas múltiples.</p>",
+      theoryEn:"<h4>Module practice</h4><p>Password validator.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Práctica</div><p>Pide una contraseña. Recházala si &lt;8 caracteres, sin mayúsculas o sin dígitos. Si falla, imprime <code>Inválida</code> seguido del motivo. Si cumple las reglas, imprime <code>Contraseña fuerte ✓</code>.</p>",
+      exerciseEn:"<div class=\"ex-title\">🎯 Practice</div><p>Password validator.</p>",
       checks:mk([{label:"Débil 'abc' → inválida",setup:'_INPUTS=["abc"]',py:'_print("OK" if "Inv" in _OUT.getvalue() else "FAIL")'},
                  {label:"Fuerte 'Abc12345' → válida",setup:'_INPUTS=["Abc12345"]',py:'_print("OK" if "fuerte" in _OUT.getvalue().lower() else "FAIL")'}]) }
   ];
@@ -247,10 +247,10 @@ else:
         "Unpack (\"Ana\", 30, \"Madrid\") into the three variables below and display them in the specified format.",
         "Ana (30) - Madrid") },
 
-    { id:"m5_e1", exam:true, title:TT.m5_e1, titleEn:TT_EN.m5_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m5_e1", practice:true, title:TT.m5_e1, titleEn:TT_EN.m5_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 5</h4><p>Mini lista de tareas.</p>",
-      theoryEn:"<h4>Exam · Module 5</h4><p>Mini to-do list.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Mini lista de tareas.</p>",
+      theoryEn:"<h4>Module practice</h4><p>Mini to-do list.</p>",
       ...fixed({"tareas": "[\"Leer\", \"Pasear\", \"Estudiar\"]"},
         "Imprime las tareas numeradas desde 1. Elimina la segunda, ordena tareas alfabéticamente y vuelve a numerar desde 1.",
         "Print the tasks numbered from 1. Remove the second, sort tareas alphabetically and number the remaining tasks from 1.",
@@ -279,10 +279,10 @@ else:
         {},
         [{"label": "Tres conjuntos correctos", "labelEn": "Three correct sets", "py": "import ast\n_print(\"OK\" if [ast.literal_eval(line) for line in _OUT.getvalue().splitlines()] == [a|b,a&b,a-b] else \"FAIL\")"}]) },
 
-    { id:"m6_e1", exam:true, title:TT.m6_e1, titleEn:TT_EN.m6_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m6_e1", practice:true, title:TT.m6_e1, titleEn:TT_EN.m6_e1, xp:25, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 6</h4><p>Mini agenda de contactos.</p>",
-      theoryEn:"<h4>Exam · Module 6</h4><p>Contact book.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Mini agenda de contactos.</p>",
+      theoryEn:"<h4>Module practice</h4><p>Contact book.</p>",
       ...fixed({"agenda": "{\"Ana\": {\"tel\": \"111\", \"email\": \"a@x.com\"}, \"Bea\": {\"tel\": \"222\", \"email\": \"b@x.com\"}, \"Carlos\": {\"tel\": \"333\", \"email\": \"c@x.com\"}}"},
         "Crea el diccionario anidado agenda. Lee un nombre con input() sin mensaje. Imprime el teléfono y el correo separados por un espacio o No encontrado si falta. Prueba con Ana y con Zoe.",
         "Create the nested dictionary agenda. Read a name with input() without a prompt. Print the phone and email separated by one space, or No encontrado for a missing name. Try Ana and Zoe.",
@@ -319,12 +319,12 @@ else:
       checks:mk([{label:"Válido '42' → 42",setup:'_INPUTS=["42"]',py:'_print("OK" if "42" in _OUT.getvalue() else "FAIL")'},
                  {label:"3 inválidos → Cancelado",setup:'_INPUTS=["x","y","z"]',py:'_print("OK" if "Cancelado" in _OUT.getvalue() else "FAIL")'}]) },
 
-    { id:"m7_e1", exam:true, title:TT.m7_e1, titleEn:TT_EN.m7_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m7_e1", practice:true, title:TT.m7_e1, titleEn:TT_EN.m7_e1, xp:30, starter:STARTER, starterEn:STARTER_EN,
 
-      theory:"<h4>Examen · Módulo 7</h4><p>Mini cajero automático con PIN y movimientos.</p>",
-      theoryEn:"<h4>Exam · Module 7</h4><p>Mini ATM.</p>",
-      exercise:"<div class=\"ex-title\">🎯 Examen</div><p>Parte de un saldo de <code>1000</code>. Pide PIN (<code>1234</code>, hasta 3 intentos). Tras 3 fallos: <code>Bloqueado</code>. Si OK: pide <code>D</code> para depositar o <code>R</code> para retirar y luego la cantidad. Muestra el saldo final con 2 decimales. Prueba con 1234, D y 500 en líneas separadas.</p>",
-      exerciseEn:"<div class=\"ex-title\">🎯 Exam</div><p>ATM.</p>",
+      theory:"<h4>Práctica de módulo</h4><p>Mini cajero automático con PIN y movimientos.</p>",
+      theoryEn:"<h4>Module practice</h4><p>Mini ATM.</p>",
+      exercise:"<div class=\"ex-title\">🎯 Práctica</div><p>Parte de un saldo de <code>1000</code>. Pide PIN (<code>1234</code>, hasta 3 intentos). Tras 3 fallos: <code>Bloqueado</code>. Si OK: pide <code>D</code> para depositar o <code>R</code> para retirar y luego la cantidad. Muestra el saldo final con 2 decimales. Prueba con 1234, D y 500 en líneas separadas.</p>",
+      exerciseEn:"<div class=\"ex-title\">🎯 Practice</div><p>ATM.</p>",
       checks:mk([{label:"Depositar 500",setup:'_INPUTS=["1234","D","500"]',py:'_print("OK" if "1500.00" in _OUT.getvalue() else "FAIL")'},
                  {label:"Retirar 200", setup:'_INPUTS=["1234","R","200"]',py:'_print("OK" if "800.00" in _OUT.getvalue() else "FAIL")'},
                  {label:"PIN inválido 3 veces",setup:'_INPUTS=["0","0","0"]',py:'_print("OK" if "Bloqueado" in _OUT.getvalue() else "FAIL")'}]) }
@@ -358,7 +358,7 @@ else:
       exerciseEn:"<div class=\"ex-title\">🎯 Exercise</div><p>Define a Dog class.</p>",
       checks:mk([{label:"Mensaje correcto",py:'_print("OK" if isinstance(perro,Perro) and perro.nombre=="Rex" and type(perro.edad) is int and perro.edad==4 and perro.ladrar()=="Guau!" and _OUT.getvalue().strip()=="Rex dice Guau!" else "FAIL")' }]) },
 
-    { id:"m8_e1", exam:true, title:TT.m8_e1, titleEn:TT_EN.m8_e1, xp:40, starter:STARTER, starterEn:STARTER_EN,
+    { id:"m8_e1", practice:true, title:TT.m8_e1, titleEn:TT_EN.m8_e1, xp:40, starter:STARTER, starterEn:STARTER_EN,
 
       theory:"<h4>Proyecto final</h4><p>Integra todo: clases, dict, input, f-strings.</p>",
       theoryEn:"<h4>Final project</h4><p>Combine everything.</p>",

@@ -321,29 +321,28 @@
     $("menuXp").textContent = allXP;
     $("menuLevel").textContent = 1 + Math.floor(allXP / 100);
     renderModulesGrid();
-    const pending = pickNextLesson();
-    const ready = !pending;
+    const {exam} = window.PVExam.nextStep(state.progress);
+    const ready = exam==="final";
     $("finalExam").disabled = !ready;
     $("finalExam").textContent = ready ? examLabel("final") :
-      tr("Examen final · Completa las actividades y sus exámenes", "Final exam · Complete all activities and their exams");
+      tr("Examen final · Completa los módulos y sus exámenes", "Final exam · Complete all modules and their exams");
     const action = $("menuContinue").querySelector("span");
     if (ready) action.textContent = tr("Examen final","Final exam");
-    else if (needsExam(pending)) action.textContent = tr("Examen pendiente","Pending exam");
+    else if (exam) action.textContent = tr("Examen de módulo","Module exam");
     else action.textContent = window.t(allXP ? "menu.continue" : "menu.start");
   }
   function tr(es, en){ return state.settings.lang === "en" ? en : es; }
-  function needsExam(lesson){
-    return !!state.progress[lesson.id]?.done && state.progress._exams?.[lesson.id] == null;
-  }
   function isUnlocked(id){
-    const index = window.LESSONS.findIndex(l=>l.id===id);
-    return index>=0 && window.LESSONS.slice(0,index).every(l=>
-      state.progress[l.id]?.done && (l.moduleId===window.LESSONS[index].moduleId || !needsExam(l)));
+    return window.PVExam.unlocked(id,state.progress);
   }
-  function pendingAtBoundary(index){
-    const lesson = window.LESSONS[index];
-    if (lesson.moduleId===window.LESSONS[index+1]?.moduleId) return null;
-    return window.LESSONS.find(l=>l.moduleId===lesson.moduleId && needsExam(l));
+  function moduleButton(mod){
+    const button = document.createElement("button");
+    button.className = "module-exam";
+    button.disabled = !window.PVExam.canTake(mod.id,state.progress);
+    button.textContent = button.disabled ?
+      tr("Examen · Completa las lecciones","Exam · Complete all lessons") : examLabel(mod.id);
+    button.onclick = ()=>takeExam(mod.id);
+    return button;
   }
   function renderModulesGrid(){
     const grid = $("modulesGrid");
@@ -390,11 +389,12 @@
           name.textContent = lang === "en" ? L.titleEn : L.title;
           const arrow = document.createElement("span");
           arrow.className = "lesson-arrow";
-          arrow.textContent = needsExam(L) ? tr("Examen pendiente", "Pending exam") : state.progress[L.id]?.done ? tr("Repasar ↗", "Review ↗") : "↗";
+          arrow.textContent = state.progress[L.id]?.done ? tr("Repasar →", "Review →") : "→";
           button.append(marker, name, arrow);
           button.addEventListener("click", () => openLesson(L.id));
           list.append(button);
         });
+        list.append(moduleButton(mod));
         card.append(desc, list);
       }
       grid.append(card);
@@ -402,44 +402,42 @@
   }
   function sumXP(lessons){ return lessons.reduce((s,L)=>s+L.xp,0); }
   function examLabel(id){
-    const final = id === "final";
-    const title = final ? tr("Examen final","Final exam") : tr("Examen de lección","Lesson exam");
+    const final = id==="final";
+    const title = final ? tr("Examen final","Final exam") : tr("Examen de módulo","Module exam");
     const best = state.progress._exams?.[final ? "finalWritten" : id];
     const previous = state.progress._exams?.final;
     if (final && best==null && previous!=null) return title + tr(" · Nota anterior "," · Previous score ") + previous + "/" + window.LESSONS.length;
-    return title + " · " + (best == null ? (final ? window.LESSONS.length+1 : 3) + tr(" preguntas"," questions") :
-      tr("Mejor ","Best ") + best + "/" + (final ? window.LESSONS.length+1 : 3));
+    const total = window.PVExam.size(id);
+    if (best!=null) return "✓ "+title+" · "+best+"/"+total;
+    if (!final && window.PVExam.submitted(window.MODULES.find(m=>m.id===id),state.progress)) {
+      return "✓ "+title+tr(" · Convalidado"," · Credited");
+    }
+    return title+" · "+total+tr(" preguntas"," questions");
   }
   function examButtons(index){
-    const id = window.LESSONS[index].id;
+    const lesson = window.LESSONS[index];
     const next = window.LESSONS[index+1];
-    $("lessonExam").hidden = !state.progress[id]?.done;
-    $("lessonExam").textContent = examLabel(id);
-    const pending = pendingAtBoundary(index);
-    $("examPending").hidden = !state.progress[id]?.done || (!pending && !needsExam(window.LESSONS[index]));
-    $("examPending").textContent = pending ?
-      tr("Antes de avanzar, entrega el examen de «"+pending.title+"».","Before moving on, submit the exam for “"+pending.titleEn+"”.") :
-      tr("Entrega este examen antes de terminar el módulo.","Submit this exam before leaving the module.");
-    $("nextLesson").hidden = pending?.id === id;
-    if (pending) {
-      $("nextLesson").textContent = tr("Ir al pendiente →","Go to pending exam →");
-      $("nextLesson").disabled = false;
-      return;
-    }
-    $("nextLesson").disabled = next ? !isUnlocked(next.id) : !!pickNextLesson();
+    const last = next?.moduleId!==lesson.moduleId;
+    const available = last && window.PVExam.canTake(lesson.moduleId,state.progress);
+    const pending = available && !window.PVExam.submitted(window.MODULES.find(m=>m.id===lesson.moduleId),state.progress);
+    $("moduleExam").hidden = !available;
+    $("moduleExam").disabled = !available;
+    if (available) $("moduleExam").textContent = examLabel(lesson.moduleId);
+    $("examPending").hidden = !pending;
+    $("examPending").textContent = tr("Lecciones completadas. Entrega el examen de módulo para continuar.","Lessons complete. Submit the module exam to continue.");
+    $("nextLesson").hidden = (last && !available) || pending;
+    $("nextLesson").disabled = next ? !isUnlocked(next.id) : !window.PVExam.canTake("final",state.progress);
     $("nextLesson").textContent = next ? window.t("journey.next") : tr("Examen final →","Final exam →");
   }
   function takeExam(id){
-    const final = id === "final";
-    if (state.busy || !state.user || (final ? !!pickNextLesson() : !state.progress[id]?.done)) return;
+    const final = id==="final";
+    if (state.busy || !state.user || !window.PVExam.canTake(id,state.progress)) return;
     $("modulesDialog").close();
-    const index = window.LESSONS.findIndex(l=>l.id===id);
-    const next = window.LESSONS[index+1];
-    const pending = final ? null : window.LESSONS.find(l=>l.id!==id &&
-      l.moduleId===window.LESSONS[index].moduleId && needsExam(l));
-    const atEnd = !final && next?.moduleId!==window.LESSONS[index].moduleId;
+    $("screen-lesson").classList.remove("show-sidebar");
+    $("btnSidebarMobile").setAttribute("aria-expanded","false");
+    const next = window.MODULES[window.MODULES.findIndex(m=>m.id===id)+1]?.lessons[0];
     window.PVExam.start({
-      id, suffix:state.user.suffix, en:state.settings.lang==="en",
+      id, suffix:state.user.suffix, en:state.settings.lang==="en", getProgress:()=>state.progress,
       finish(score){
         state.progress = loadJSON(STORE.prog) || state.progress;
         const best = state.progress._exams ||= {};
@@ -450,21 +448,25 @@
         days.add(localDay(Date.now()));
         saveJSON(STORE.days,[...days]);
         account.queue();
-        if (!final) { examButtons(index); renderSidebar(); }
-        else renderMenu();
+        if (state.currentLessonId) {
+          examButtons(window.LESSONS.findIndex(l=>l.id===state.currentLessonId));
+          renderSidebar();
+        } else renderMenu();
         return best[scoreKey];
       },
-      nextLabel:final ? tr("Volver al menú","Back to menu") : atEnd && pending ? tr("Examen pendiente","Pending exam") : next ?
-        tr("Siguiente lección","Next lesson") : tr("Examen final","Final exam"),
+      nextLabel:final ? tr("Volver al menú","Back to menu") : next ?
+        tr("Siguiente módulo","Next module") : tr("Examen final","Final exam"),
       advance(){
         if (final) onMenu();
-        else if (atEnd && pending) { openLesson(pending.id); takeExam(pending.id); }
         else if (next) openLesson(next.id);
         else takeExam("final");
       }
     });
   }
-  $("lessonExam").onclick = ()=>takeExam(state.currentLessonId);
+  $("moduleExam").onclick = ()=>{
+    const lesson = window.LESSONS.find(l=>l.id===state.currentLessonId);
+    if (lesson) takeExam(lesson.moduleId);
+  };
   $("finalExam").onclick = ()=>takeExam("final");
 
   function computeTotalXP(){
@@ -472,9 +474,9 @@
   }
 
   $("menuContinue").addEventListener("click", ()=>{
-    const next = pickNextLesson();
-    if (next) { openLesson(next.id); if (needsExam(next)) takeExam(next.id); }
-    else takeExam("final");
+    const {lesson,exam} = window.PVExam.nextStep(state.progress);
+    if (lesson) openLesson(lesson.id);
+    else takeExam(exam);
   });
   $("showModules").onclick = () => $("modulesDialog").showModal();
   $("switchProfile").onclick = $("profileSwitch").onclick = async () => {
@@ -510,14 +512,6 @@
   function toggleTheme(){
     state.settings.theme = state.settings.theme === "light" ? "dark" : "light";
     applyTheme(state.settings.theme); saveSettings(state.settings);
-  }
-
-  function pickNextLesson(){
-    for (const mod of window.MODULES){
-      const outstanding = mod.lessons.find(l=>!state.progress[l.id]?.done) || mod.lessons.find(needsExam);
-      if (outstanding) return outstanding;
-    }
-    return null;
   }
 
   /* ---------------------- LESSON ---------------------- */
@@ -582,8 +576,7 @@
         if (L.id === state.currentLessonId) button.setAttribute("aria-current", "step");
         const marker = document.createElement("span");
         marker.className = "num";
-        marker.textContent = needsExam(L) ? "!" : state.progress[L.id]?.done ? "✓" : "·";
-        if(needsExam(L)) button.title = tr("Examen pendiente","Pending exam");
+        marker.textContent = state.progress[L.id]?.done ? "✓" : "·";
         const title = document.createElement("span");
         title.className = "title";
         title.textContent = lang === "en" ? L.titleEn : L.title;
@@ -591,6 +584,7 @@
         button.addEventListener("click", () => goLesson(L.id));
         group.append(button);
       });
+      group.append(moduleButton(mod));
       list.append(group);
     });
     $$progressUI();
@@ -636,7 +630,7 @@
       const heading = document.createElement("div");
       heading.className = "ex-title";
       heading.textContent = L.id==="m8_e1" ? tr("Proyecto final","Final project") :
-        L.exam ? tr("Examen","Exam") : tr("Ejercicio","Challenge");
+        L.practice ? tr("Práctica","Practice") : tr("Ejercicio","Challenge");
       const instruction = document.createElement("p");
       instruction.textContent = L.task[lang==="en" ? 1 : 0];
       box.replaceChildren(heading,instruction);
@@ -671,7 +665,7 @@
     } else if (lang === "en" && english) {
       const heading = document.createElement("div");
       heading.className = "ex-title";
-      heading.textContent = L.id==="m8_e1" ? "Final project" : L.exam ? "🎯 Exam" : "🎯 Challenge";
+      heading.textContent = L.id==="m8_e1" ? "Final project" : L.practice ? "🎯 Practice" : "🎯 Challenge";
       const instructions = document.createElement("p");
       instructions.textContent = english[0];
       $("exerciseBox").replaceChildren(heading, instructions);
@@ -875,7 +869,7 @@
       }
       const index = window.LESSONS.findIndex(item => item.id === L.id);
       examButtons(index);
-      $("lessonExam").scrollIntoView({block:"nearest"});
+      if (!$("moduleExam").hidden) $("moduleExam").scrollIntoView({block:"nearest"});
     } else {
       toast(window.t("toast.fail"));
     }
@@ -933,8 +927,6 @@
   $("nextLesson").onclick = () => {
     const index = window.LESSONS.findIndex(L => L.id === state.currentLessonId);
     if (state.busy || index<0) return;
-    const pending = pendingAtBoundary(index);
-    if (pending) { openLesson(pending.id); takeExam(pending.id); return; }
     if (index < window.LESSONS.length - 1) goLesson(window.LESSONS[index + 1].id);
     else if (index === window.LESSONS.length-1) takeExam("final");
   };

@@ -33,12 +33,12 @@
 #examDialog input { accent-color:var(--violet); flex:none; }
 #examDialog details { padding:12px 0; border-top:1px solid var(--line); }
 #examDialog summary { font-weight:650; cursor:pointer; }
-#examDialog .exam-primary,#screen-lesson #lessonExam,#finalExam:enabled { color:white; background:#573bd0; border-color:#573bd0; }
+#examDialog .exam-primary,#screen-lesson #moduleExam,#finalExam:enabled { color:white; background:#573bd0; border-color:#573bd0; }
 #finalExam { width:100%; margin-top:16px; white-space:normal; }
 .lesson-navigation { flex-wrap:wrap; align-items:center; }
-#lessonExam[hidden] { display:none; }
+#moduleExam[hidden] { display:none; }
 @media(max-width:600px) {
-  #lessonExam { order:-1; width:100%; }
+  #moduleExam { order:-1; width:100%; }
   #examDialog .exam-actions button { padding:10px; font-size:14px; }
 }
 #examDialog button:disabled,#finalExam:disabled { opacity:1; color:var(--text); background:var(--panel2); border-color:var(--line); cursor:not-allowed; }
@@ -65,3 +65,11 @@
 [data-theme=light] .profile-danger button:not(#cancelDanger),[data-theme=light] #dangerError { color:#a2202a; }
 #confirmProfile .profile-danger #acceptDanger { background:#ad2230; color:white; }
 #examPending { flex-basis:100%; font-size:14px; line-height:1.5; color:var(--text); }
+
+.module-exam {
+  width:100%; min-height:44px; margin-top:8px; padding:10px 12px;
+  white-space:normal; text-align:left; font:600 14px/1.45 system-ui;
+  color:white; background:#573bd0; border:1px solid transparent; border-radius:12px;
+}
+.module-exam:disabled { opacity:1; color:var(--text); background:var(--panel2); border-color:var(--line); cursor:not-allowed; }
+#screen-lesson #nextLesson[hidden] { display:none; }

@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="assets/css/experience.css?v=profiles1">
 <link rel="stylesheet" href="assets/css/legal.css">
 <link rel="stylesheet" href="assets/css/studio.css?v=fields1">
-<link rel="stylesheet" href="assets/css/exams.css?v=required1">
+<link rel="stylesheet" href="assets/css/exams.css?v=modules2">
 </head>
 <body>
 
@@ -148,7 +148,7 @@
     <div class="journey-heading">
       <div>
         <h2 id="modulesTitle" data-i18n="journey.modules">Tu ruta por módulos</h2>
-        <p class="muted" data-i18n="journey.expand">Abre un módulo para explorar sus lecciones.</p>
+        <p class="muted" data-i18n="journey.expand">Completa todas las lecciones de un módulo para abrir su examen.</p>
       </div>
       <form method="dialog"><button autofocus data-i18n-title="ui.close">×</button></form>
     </div>
@@ -281,7 +281,7 @@
       <div class="lesson-navigation">
           <div id="examPending" hidden></div>
           <button id="prevLesson" class="ghost" data-i18n="journey.previous">← Anterior</button>
-          <button id="lessonExam" hidden></button>
+          <button id="moduleExam" hidden disabled></button>
           <button id="nextLesson" class="ghost">Siguiente →</button>
         </div>
     </div>
@@ -305,17 +305,17 @@
 <div id="toast" class="toast"></div>
 
 <!-- ============= SCRIPTS ============= -->
-<script src="assets/i18n.js?v=fields1"></script>
+<script src="assets/i18n.js?v=modules2"></script>
 <script src="assets/avatars.js?v=2"></script>
-<script src="assets/lessons.js?v=fields1"></script>
+<script src="assets/lessons.js?v=modules2"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js?v=fields1"></script>
 <script src="assets/cloud-config.js?v=email2"></script>
 <dialog id="examDialog" aria-labelledby="examTitle"></dialog>
 <script src="assets/exam-bank.js?v=1"></script>
 <script src="assets/assessment.js?v=fields1"></script>
-<script src="assets/exams.js?v=fields1"></script>
-<script src="assets/cloud.js?v=required1"></script>
-<script src="assets/app.js?v=fields1"></script>
+<script src="assets/exams.js?v=modules2"></script>
+<script src="assets/cloud.js?v=modules2"></script>
+<script src="assets/app.js?v=modules2"></script>
 </body>
 </html>

@@ -84,6 +84,7 @@
     // Score keys are immutable so the server's set union keeps the highest
     // result even when a stale device syncs later. Never send answers or code.
     const exams = new Map(window.LESSONS.map(l=>[l.id,3]));
+    for (const mod of window.MODULES) exams.set(mod.id,window.PVExam.size(mod.id));
     exams.set("final",window.LESSONS.length);
     exams.set("finalWritten",window.LESSONS.length+1);
     for (const [exam,max] of exams) {
