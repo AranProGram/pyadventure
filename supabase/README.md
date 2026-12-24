@@ -26,7 +26,7 @@ En el proveedor, verifica el remitente y abre **SMTP y API**. Genera una clave S
 
 ## 3. Probar y publicar
 
-Para probar en una copia local, ejecuta `python3 -m http.server 3000` desde la raíz. Usa una dirección propia ajena al equipo de Supabase. Comprueba el registro, el rechazo de códigos incorrectos, el cierre y el segundo inicio de sesión desde otro navegador. Verifica que una lección superada en el primero aparece en el segundo. La sesión se guarda por pestaña.
+Para probar en una copia local, ejecuta `python3 -m http.server 3000` desde la raíz. Usa una dirección propia ajena al equipo de Supabase. Comprueba el registro, el rechazo de códigos incorrectos, el cierre y el segundo inicio de sesión desde otro navegador. Verifica que una lección superada en el primero aparece en el segundo. Cierra y vuelve a abrir el navegador en modo normal. Debe aparecer el selector de perfiles sin pedir otro código. La sesión se guarda en el navegador y cada pestaña mantiene su propio perfil. Comprueba que «Cerrar sesión» desconecta todas las pestañas de ese navegador y que al volver a abrirlo se pide el correo.
 
 El cliente solo admite una clave pública `sb_publishable_`. La migración de este directorio ya se aplicó en el proyecto original. No la vuelvas a ejecutar allí.
 

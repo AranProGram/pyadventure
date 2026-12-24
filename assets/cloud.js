@@ -32,17 +32,17 @@
       });
     }
     client = window.supabase.createClient(url, publishableKey, {
-      auth: {storage:sessionStorage, storageKey:key, detectSessionInUrl:false}
+      auth: {storage:localStorage, persistSession:true, autoRefreshToken:true, storageKey:key, detectSessionInUrl:false}
     });
-    client.auth.onAuthStateChange(event => {
-      if (event === "SIGNED_OUT" && uid) location.reload();
+    client.auth.onAuthStateChange((event, session) => {
+      if (uid && (event === "SIGNED_OUT" || (session && session.user.id !== uid))) switchProfile();
     });
     return client;
   }
   async function logout(){
     uid = null;
     try { await client?.auth.signOut({scope:"local"}); }
-    finally { sessionStorage.removeItem(key); switchProfile(); }
+    finally { localStorage.removeItem(key); switchProfile(); }
   }
   async function sync(profile){
     if (!uid || !activeProfile) throw Error("Missing profile");
@@ -112,7 +112,7 @@
       $("cancelAccount").hidden = step !== "profile";
       $("setupTitle").textContent = form.hidden ? t("Crea tu perfil","Create your profile") : t("Accede a PyVenture","Access PyVenture");
       $("setupInfo").textContent = form.hidden ? t("Tu progreso se vinculará a tu correo verificado.","Your progress will be linked to your verified email.") :
-        t("Regístrate o inicia sesión con un código de un solo uso. Sin contraseña.","Sign up or sign in with a one-time code. No password needed.");
+        t("Accede con un código de un solo uso. La sesión seguirá abierta en este navegador. En equipos compartidos, cierra sesión al terminar.","Sign in or register with a one-time code. You’ll stay signed in on this browser. Sign out when you finish on a shared device.");
       if (picking) {
         $("setupTitle").textContent = t("¿Quién va a practicar?","Who’s practicing?");
         $("setupInfo").textContent = t("Cada perfil tiene su propio progreso.","Each profile has its own progress.");
@@ -286,7 +286,13 @@
     };
     $("resendCode").onclick = ()=>{ if (!busy) {view("email");form.requestSubmit();} };
     view("email");
-    if (sessionStorage.getItem(key)) await perform(async()=>{
+    // Only the account persists. New tabs can choose different profiles.
+    window.addEventListener("storage", event => {
+      if (event.storageArea !== localStorage || (event.key !== key && event.key !== null)) return;
+      if (!localStorage.getItem(key) && uid) switchProfile();
+      else if (!uid && !busy && localStorage.getItem(key)) location.reload();
+    });
+    if (localStorage.getItem(key)) await perform(async()=>{
       const {auth} = await connect();
       const {data,error} = await auth.getUser();
       if (error) return report(t("Vuelve a iniciar sesión.","Please sign in again."));
