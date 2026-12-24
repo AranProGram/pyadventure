@@ -89,6 +89,7 @@
 
   function loadJSON(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch{ return null; } }
   function saveJSON(k,v){
+    if (reviewer && [STORE.days, STORE.prog, STORE.drafts, STORE.history].includes(k)) return true;
     try { localStorage.setItem(k, JSON.stringify(v)); return true; }
     catch {
       toast(tr("No hay espacio para guardar los datos locales.", "Could not save local data."));
@@ -128,7 +129,7 @@
     STORE.prog = "pv_progress" + suffix;
     STORE.drafts = "pv_drafts" + suffix;
     STORE.history = "pv_work_history" + suffix;
-    state.progress = loadJSON(STORE.prog) || {};
+    if (!reviewer) state.progress = loadJSON(STORE.prog) || {};
     state.drafts = loadJSON(STORE.drafts) || {};
     state.history = loadJSON(STORE.history) || {};
     const days = new Set(loadJSON(STORE.days) || []);
@@ -243,7 +244,94 @@
   };
 
   /* ---------------------- MENU ---------------------- */
+  // El modo de revisión vive en esta pestaña. Nunca se guarda una autorización local.
+  let reviewer = "";
+  let challenge = "";
+  let deadline = 0;
+  const dialog = $("reviewDialog");
+  const exitReview = () => {
+    if (!reviewer || state.busy) return;
+    setRoute(null, true);
+    location.reload();
+  };
+  $("reviewExit").onclick = $("lessonExit").onclick = exitReview;
+  $("reviewStart").onclick = () => {
+    if (reviewer) return exitReview();
+    challenge = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
+    deadline = performance.now() + 600000;
+    $("reviewCode").value = challenge;
+    $("reviewTitle").textContent = tr("Modo administrador", "Admin mode");
+    $("reviewInfo").textContent = tr(
+      "Solo AranProGram y BeaaHer. Copia este código de 10 minutos. Nunca apruebes códigos de otras personas.",
+      "For AranProGram and BeaaHer only. Copy this 10-minute code. Never approve someone else’s code.");
+    $("reviewSteps").textContent = tr(
+      "En GitHub Actions, pulsa Run workflow en main y pega el código. Confirma la ejecución y vuelve aquí cuando esté en verde. Tu usuario y el código aparecerán públicamente en GitHub. La revisión termina al recargar y no guarda cambios en tu progreso.",
+      "In GitHub Actions, select Run workflow on main and paste the code. Confirm and return when the run turns green. Your username and code appear publicly on GitHub. Reloading ends review mode. Your progress stays unchanged.");
+    $("reviewVerify").textContent = tr("Verificar acceso", "Verify access");
+    $("reviewStatus").textContent = "";
+    $("reviewVerify").disabled = false;
+    dialog.showModal();
+    $("reviewCode").select();
+  };
+  dialog.addEventListener("close", () => { challenge = ""; $("reviewCode").value = ""; });
+  $("reviewCode").onclick = e => e.target.select();
+  $("reviewVerify").onclick = async () => {
+    const current = challenge;
+    if (!current || !dialog.open || reviewer) return;
+    const message = $("reviewStatus");
+    const expired = () => {
+      if (performance.now() < deadline) return false;
+      message.textContent = tr("Código caducado. Cierra y vuelve a abrir esta ventana.", "Code expired. Close and reopen this dialog.");
+      return true;
+    };
+    if (expired()) return;
+    $("reviewVerify").disabled = true;
+    message.textContent = tr("Consultando GitHub…", "Checking GitHub…");
+    try {
+      const url = "https://api.github.com/repos/AranProGram/pyadventure/actions/workflows/pyventure-admin.yml/runs?event=workflow_dispatch&branch=main&per_page=30";
+      const response = await fetch(url, {cache:"no-store", credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error();
+      const {workflow_runs} = await response.json();
+      if (challenge !== current || !dialog.open || expired()) return;
+      const run = workflow_runs.find(r =>
+        r.display_title === "PyVenture / " + current && r.event === "workflow_dispatch" &&
+        r.head_branch === "main" && r.conclusion === "success" && r.run_attempt === 1 &&
+        ["aranprogram","beaaher"].includes(r.actor?.login?.toLowerCase()));
+      if (!run) {
+        message.textContent = tr("Todavía no hay una ejecución válida. Espera al visto bueno de GitHub y vuelve a verificar.", "No matching run yet. Wait for GitHub to finish and verify again.");
+        return;
+      }
+      reviewer = run.actor.login;
+      dialog.close();
+      state.progress = Object.fromEntries(window.LESSONS.map(L => [L.id,{done:true}]));
+      state.history = {};
+      state.drafts = {};
+      for (const lesson of window.LESSONS) {
+        const sample = lesson.checks?.[0]?.setup?.split("=")[1];
+        let stdin = "";
+        if (sample) {
+          try { stdin = JSON.parse(sample).join("\n"); } catch {}
+        }
+        state.drafts[lesson.id] = {code:lesson.solution, stdin};
+      }
+      onMenu();
+    } catch {
+      if (challenge === current) message.textContent = tr("No se pudo consultar GitHub. Inténtalo más tarde.", "GitHub unavailable. Try again later.");
+    } finally {
+      if (challenge === current) $("reviewVerify").disabled = false;
+    }
+  };
+  window.addEventListener("pageshow", e => { if (reviewer && e.persisted) exitReview(); });
   function renderMenu(){
+    const exitLabel = "Admin · @" + reviewer + tr(" · Salir", " · Exit");
+    for (const id of ["reviewExit","lessonExit"]) {
+      $(id).hidden = !reviewer;
+      $(id).textContent = exitLabel;
+    }
+    $("reviewStart").textContent = reviewer ? exitLabel : tr("Modo administrador · GitHub", "Admin mode · GitHub");
+    $("menuContinue").hidden = !!reviewer;
+    $("menuContinue").style.display = reviewer ? "none" : "";
+    if (reviewer) $("menuStart").textContent = tr("Repasar desde el inicio", "Review from the start");
     $("menuAvatar").src = window.AVATARS[state.user.avatar||0];
     $("menuName").textContent = state.user.name;
     const allXP = computeTotalXP();
@@ -365,7 +453,7 @@
     if (state.busy || !state.user || !isUnlocked(id)) return;
     if (state.currentLessonId) saveCurrentDraft();
     state.currentLessonId = id;
-    state.progress = loadJSON(STORE.prog) || {};
+    if (!reviewer) state.progress = loadJSON(STORE.prog) || {};
     $("screen-lesson").classList.remove("show-sidebar");
     $("btnSidebarMobile").setAttribute("aria-expanded", "false");
     $("modulesDialog").close();
@@ -460,6 +548,7 @@
     }
     $("prevLesson").disabled = index === 0;
     $("nextLesson").disabled = index === window.LESSONS.length - 1 || !isUnlocked(window.LESSONS[index + 1]?.id);
+    $("historyNotice").hidden = !!reviewer;
     renderHistory(id);
     $("theory").innerHTML = lang === "en" ? (L.theoryEn || L.theory || "") : (L.theory || "");
     const english = window.LESSON_ENGLISH[L.id];
