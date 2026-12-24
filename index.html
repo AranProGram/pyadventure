@@ -11,7 +11,6 @@
 <link rel="stylesheet" href="assets/css/experience.css?v=otp1">
 <link rel="stylesheet" href="assets/css/legal.css">
 <link rel="stylesheet" href="assets/css/studio.css?v=brief2">
-<link rel="stylesheet" href="assets/css/review.css">
 </head>
 <body>
 
@@ -113,7 +112,6 @@
     </div>
   </header>
 
-  <button id="reviewExit" hidden></button>
   <div class="menu-hero">
     <div class="hero-copy">
       <div class="eyebrow-label"><span class="live-dot"></span><span data-i18n="journey.label">RUTA DE APRENDIZAJE</span></div>
@@ -185,17 +183,6 @@
         </div>
       </div>
     </form>
-    <button id="reviewStart" class="ghost" type="button" aria-haspopup="dialog">Modo administrador · GitHub</button>
-    <dialog id="reviewDialog" aria-labelledby="reviewTitle">
-      <form method="dialog"><button aria-label="Cerrar / Close">×</button></form>
-      <h2 id="reviewTitle"></h2>
-      <p id="reviewInfo"></p>
-      <input id="reviewCode" readonly aria-label="Código / Code" autocomplete="off">
-      <p id="reviewSteps"></p>
-      <a id="reviewLink" href="https://github.com/AranProGram/pyadventure/actions/workflows/pyventure-admin.yml" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a>
-      <button id="reviewVerify" class="primary" type="button"></button>
-      <p id="reviewStatus" role="status"></p>
-    </dialog>
   </div>
 </section>
 
@@ -223,7 +210,7 @@
 
   <main class="main">
     <div class="topbar">
-      <div class="lesson-heading"><button id="lessonExit" hidden></button><div id="lessonMeta" class="eyebrow-label"></div><h2 id="lessonTitle">—</h2></div>
+      <div class="lesson-heading"><div id="lessonMeta" class="eyebrow-label"></div><h2 id="lessonTitle">—</h2></div>
       <div class="top-actions">
         <button id="btnSidebarMobile" class="ghost mobile-lessons" aria-controls="sidebar" aria-expanded="false" data-i18n="journey.lessons">Lecciones</button>
         <button id="btnMenu2" class="ghost" data-i18n="lesson.back_menu">← Menú</button>
@@ -299,9 +286,9 @@
 <script src="assets/lessons.js"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
-<script src="assets/runner.js"></script>
+<script src="assets/runner.js?v=pages2"></script>
 <script src="assets/cloud-config.js?v=otp1"></script>
 <script src="assets/cloud.js?v=otp1"></script>
-<script src="assets/app.js?v=otp1"></script>
+<script src="assets/app.js?v=pages2"></script>
 </body>
 </html>
