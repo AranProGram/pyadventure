@@ -33,7 +33,7 @@
   async function logout(){
     uid = null;
     try { await client?.auth.signOut({scope:"local"}); }
-    finally { sessionStorage.removeItem(key); location.replace(location.pathname); }
+    finally { sessionStorage.removeItem(key); history.replaceState(null,"",location.pathname); location.reload(); }
   }
   async function sync(profile){
     if (!uid) throw Error("Missing session");
@@ -102,12 +102,14 @@
       else action("Enviar código","Send code");
       legal.disabled = step !== "email";
       if (step === "profile") legal.checked = true;
+      if (step !== "code") clearInterval(cooldown);
     }
     async function resume(user){
       if (!user?.email_confirmed_at) throw Error("Unverified");
       uid = user.id;
       const {data,error} = await client.from("pyventure_progress").select("user_id").eq("user_id",uid).maybeSingle();
       if (error) throw error;
+      clearInterval(cooldown);
       if (data) return enter(await sync());
       view("profile");
       report(t("Correo verificado. Elige tu nombre y avatar.","Email verified. Choose your name and avatar."));
@@ -185,7 +187,7 @@
           view("code");
           code.value = "";
           code.focus();
-          report(t("Revisa tu correo y la carpeta de spam.","Check your inbox and spam folder."));
+          report(t("Revisa tu correo y la carpeta de spam. Introduce el código aquí.","Check your inbox and spam folder. Enter the code here."));
           clearInterval(cooldown);
           let seconds = 60;
           const resend = $("resendCode");

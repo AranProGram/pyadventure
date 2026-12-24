@@ -8,7 +8,7 @@
   const lessonView = document.importNode(lessonTemplate.content, true);
   const $ = id => document.getElementById(id) || lessonView.getElementById(id);
   const account = window.PVAccount;
-  if (!window.PV_CLOUD || (!account && PV_CLOUD.enabled)) {
+  if (!account) {
     $("setupInfo").textContent = "No se pudo cargar el acceso. Recarga la página. / Reload to sign in.";
     return;
   }

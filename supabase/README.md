@@ -1,6 +1,6 @@
 # Activar el correo de PyVenture
 
-La base de datos de PyVenture ya está creada en París. El acceso por correo se mantiene desactivado hasta que se puedan entregar códigos a personas ajenas al equipo. Mientras tanto sigue disponible el perfil local.
+La base de datos de PyVenture ya está creada en París. El acceso por correo está activado. El envío depende de la configuración SMTP de Supabase y del remitente de Brevo. Los pasos de configuración se incluyen como referencia.
 
 ## 1. Preparar una dirección de envío
 
@@ -26,10 +26,10 @@ En el proveedor, verifica el remitente y abre **SMTP y API**. Genera una clave S
 
 ## 3. Probar y publicar
 
-Antes de publicar, activa `enabled: true` en una copia local de `assets/cloud-config.js` y ejecuta `python3 -m http.server 3000` desde la raíz. Usa una dirección propia ajena al equipo de Supabase. Comprueba el registro, el rechazo de códigos incorrectos, el cierre y el segundo inicio de sesión desde otro navegador. Verifica que una lección superada en el primero aparece en el segundo. La sesión se guarda por pestaña.
+Para probar en una copia local, ejecuta `python3 -m http.server 3000` desde la raíz. Usa una dirección propia ajena al equipo de Supabase. Comprueba el registro, el rechazo de códigos incorrectos, el cierre y el segundo inicio de sesión desde otro navegador. Verifica que una lección superada en el primero aparece en el segundo. La sesión se guarda por pestaña.
 
-Tras confirmar el envío, publica el cambio de `enabled` en main y actualiza la versión de `cloud-config.js` en index.html para renovar la caché. El cliente solo admite una clave pública `sb_publishable_`. La migración de este directorio ya se aplicó en el proyecto original. No la vuelvas a ejecutar allí.
+El cliente solo admite una clave pública `sb_publishable_`. La migración de este directorio ya se aplicó en el proyecto original. No la vuelvas a ejecutar allí.
 
 ## Qué se recupera
 
-El primer acceso permite elegir voluntariamente un perfil anterior en el dispositivo donde se practicaba. Se sincronizan nombre, avatar, lecciones completadas y días de práctica. Los XP y el nivel se calculan a partir de las lecciones. El código, los borradores y el historial se quedan en el dispositivo. Si aparece «Sin sincronizar», pulsa «Reintentar» antes de cambiar de dispositivo. El modo administrador no sube las soluciones de demostración.
+El primer acceso permite elegir voluntariamente un perfil anterior en el dispositivo donde se practicaba. Se sincronizan nombre, avatar, lecciones completadas y días de práctica. Los XP y el nivel se calculan a partir de las lecciones. El código, los borradores y el historial se quedan en el dispositivo. Si aparece «Sin sincronizar», pulsa «Reintentar» antes de cambiar de dispositivo.
