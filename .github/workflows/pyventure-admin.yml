@@ -1,0 +1,20 @@
+name: PyVenture Admin
+run-name: "PyVenture / ${{ inputs.challenge }}"
+on:
+  workflow_dispatch:
+    inputs:
+      challenge:
+        description: "Solo tu propio código de PyVenture. Nunca apruebes códigos de otras personas."
+        required: true
+        type: string
+permissions: {}
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main' && (github.actor == 'AranProGram' || github.actor == 'BeaaHer')
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Validar el formato de la solicitud
+        env:
+          REQUEST: ${{ inputs.challenge }}
+        run: '[[ "$REQUEST" =~ ^[0-9a-f]{32}$ ]]'
