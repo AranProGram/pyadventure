@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
 <script src="assets/preferences.js"></script>
 <link rel="stylesheet" href="assets/css/styles.css?v=lesson-template-1">
-<link rel="stylesheet" href="assets/css/experience.css?v=2">
+<link rel="stylesheet" href="assets/css/experience.css?v=profile1">
 <link rel="stylesheet" href="assets/css/legal.css">
 <link rel="stylesheet" href="assets/css/studio.css">
 </head>
@@ -61,13 +61,14 @@
 <!-- ============= MAIN MENU ============= -->
 <section id="screen-menu" class="screen">
   <header class="menu-header">
-    <div class="user-chip">
+    <a class="user-chip" id="profileLink" href="#perfil" data-i18n-title="profile.title">
       <img id="menuAvatar" alt="" width="42" height="42">
       <div>
         <div class="user-name" id="menuName">—</div>
         <div class="user-meta"><span id="menuXp">0</span> XP · <span data-i18n="menu.level">Nivel</span> <span id="menuLevel">1</span></div>
       </div>
-    </div>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
     <div class="menu-actions">
       <button id="btnLang" data-i18n-title="ui.language">
         <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
@@ -129,6 +130,37 @@
     <a href="legal/privacidad.html" data-i18n="legal.privacy">Privacidad</a>
     <a href="legal/contacto.html" data-i18n="menu.contact">Contacto</a>
   </footer>
+</section>
+
+<section id="screen-profile" class="screen" aria-labelledby="profileTitle">
+  <div class="profile-wrap">
+    <a class="profile-back" href="#" data-i18n="lesson.back_menu">← Menú</a>
+    <h1 id="profileTitle" tabindex="-1" data-i18n="profile.title">Mi perfil</h1>
+    <form id="profileForm">
+      <div class="profile-summary">
+        <img id="profileAvatar" width="92" height="92" alt="">
+        <h2 id="profileDisplay"></h2>
+        <div class="muted"><span data-i18n="menu.level">Nivel</span> <span id="profileLevel"></span> · <span id="profileXp"></span> XP</div>
+        <div class="practice">
+          <strong id="practiceDays"></strong>
+          <b data-i18n="profile.days">Días de práctica</b>
+          <p class="muted" data-i18n="profile.info"></p>
+        </div>
+      </div>
+      <div class="profile-edit">
+        <label for="profileName" data-i18n="profile.name">Nombre</label>
+        <input id="profileName" maxlength="24" autocomplete="off" required>
+        <small class="muted" data-i18n="profile.resume"></small>
+        <p id="profileError" role="alert"></p>
+        <div id="avatarLabel" data-i18n="setup.avatar">Elige tu avatar</div>
+        <div class="avatar-grid" id="profileGrid" role="group" aria-labelledby="avatarLabel"></div>
+        <div class="profile-buttons">
+          <a href="#" data-i18n="profile.cancel">Cancelar</a>
+          <button type="submit" class="primary big" data-i18n="profile.save">Guardar cambios</button>
+        </div>
+      </div>
+    </form>
+  </div>
 </section>
 
 <!-- ============= LESSON SCREEN ============= -->
@@ -225,12 +257,12 @@
 
 <!-- ============= SCRIPTS ============= -->
 <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
-<script src="assets/i18n.js?v=studio1"></script>
+<script src="assets/i18n.js?v=profile1"></script>
 <script src="assets/avatars.js?v=2"></script>
 <script src="assets/lessons.js"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
 <script src="assets/runner.js"></script>
-<script src="assets/app.js?v=studio1"></script>
+<script src="assets/app.js?v=profile1"></script>
 </body>
 </html>

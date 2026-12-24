@@ -12,6 +12,7 @@
   const STORE = {
     legacyOwner: "pv_legacy_owner",
     prof:   "pv_profile",
+    profiles: "pv_profiles",
     prog:   "pv_progress",
     drafts: "pv_drafts",
     history: "pv_work_history",
@@ -66,8 +67,7 @@
     applyLang(state.settings.lang);
     // Decide which screen to show
     const profile = loadJSON(STORE.prof);
-    if (profile && profile.name){
-      loadProfile(profile);
+    if (profile && profile.name && loadProfile(profile)){
       showScreen("screen-menu");
       renderMenu();
       syncRoute();
@@ -97,50 +97,82 @@
   }
 
   /* ---------------------- SETUP ---------------------- */
+  const normalizeName = name => name.trim().normalize("NFC").toLowerCase();
+  const profiles = () => loadJSON(STORE.profiles) || [];
+  const findProfile = name => profiles().find(p => normalizeName(p.name) === normalizeName(name));
+
+  // Keep the storage suffix fixed across name changes, including legacy profiles.
+  function originalSuffix(name){
+    const owner = loadJSON(STORE.legacyOwner);
+    return !owner || owner === name.trim().toLowerCase() ? "" : ":" + name.trim().toLowerCase();
+  }
+  function saveProfile(profile){
+    const previous = profiles();
+    const others = previous.filter(p => p.suffix !== profile.suffix);
+    if (!saveJSON(STORE.profiles, [...others, profile])) return false;
+    if (saveJSON(STORE.prof, profile)) return true;
+    saveJSON(STORE.profiles, previous);
+    return false;
+  }
   function loadProfile(profile){
+    if (profile.suffix === undefined) {
+      if (!loadJSON(STORE.legacyOwner)) saveJSON(STORE.legacyOwner, profile.name.trim().toLowerCase());
+      let suffix = originalSuffix(profile.name);
+      if (profiles().some(p => p.suffix === suffix)) suffix = "@" + crypto.randomUUID();
+      profile = {...profile, suffix};
+      if (!saveProfile(profile)) return false;
+    }
     state.user = profile;
-    // Keep existing unscoped data with its original local profile.
-    const name = profile.name.trim().toLowerCase();
-    const legacyOwner = loadJSON(STORE.legacyOwner);
-    if (!legacyOwner) saveJSON(STORE.legacyOwner, name);
-    const suffix = legacyOwner && legacyOwner !== name ? ":" + name : "";
+    const suffix = profile.suffix;
+    STORE.days = "pv_practice_days" + suffix;
     STORE.prog = "pv_progress" + suffix;
     STORE.drafts = "pv_drafts" + suffix;
     STORE.history = "pv_work_history" + suffix;
     state.progress = loadJSON(STORE.prog) || {};
     state.drafts = loadJSON(STORE.drafts) || {};
     state.history = loadJSON(STORE.history) || {};
+    const days = new Set(loadJSON(STORE.days) || []);
+    for (const item of [...Object.values(state.progress), ...Object.values(state.history).flat()]) {
+      if (item?.when && (item.done || item.kind === "run" || item.kind === "check")) {
+        days.add(localDay(item.when));
+      }
+    }
+    saveJSON(STORE.days, [...days]);
     // Los borradores anteriores siguen disponibles como primera copia recuperada.
     for (const [id, draft] of Object.entries(state.drafts)) {
       if (!state.history[id] && draft && typeof draft.code === "string") {
         state.history[id] = [{kind:"legacy", code:draft.code, stdin:draft.stdin || "", when:null}];
       }
     }
+    return true;
   }
   function showSetup(){
     showScreen("screen-setup");
-    renderAvatarGrid();
+    renderAvatarGrid($("avatarGrid"), 0);
     $("setupLang").value  = state.settings.lang;
     $("setupTheme").value = state.settings.theme;
     setSetupStartEnabled();
   }
-  function renderAvatarGrid(){
-    const grid = $("avatarGrid");
-    grid.innerHTML = "";
+  function renderAvatarGrid(grid, selected){
+    grid.replaceChildren();
+    function select(i){
+      grid.dataset.avatar = i;
+      for (const button of grid.children){
+        const active = Number(button.dataset.idx) === i;
+        button.classList.toggle("selected", active);
+        button.setAttribute("aria-pressed", String(active));
+      }
+      if (grid.id === "profileGrid") $("profileAvatar").src = window.AVATARS[i];
+    }
     window.AVATARS.forEach((src,i)=>{
       const b = document.createElement("button");
-      b.type = "button"; b.dataset.idx = i;
+      b.type = "button";
+      b.dataset.idx = i;
       b.innerHTML = `<img src="${src}" alt="avatar ${i+1}" width="48" height="48">`;
-      b.onclick = ()=>{
-        grid.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));
-        b.classList.add("selected");
-        state.pickedAvatar = i;
-        setSetupStartEnabled();
-      };
+      b.onclick = () => select(i);
       grid.appendChild(b);
     });
-    grid.querySelector('button[data-idx="0"]').classList.add("selected");
-    state.pickedAvatar = 0;
+    select(selected);
   }
   function setSetupStartEnabled(){
     const ok = $("setupName").value.trim().length>0 && $("setupLegal").checked;
@@ -151,19 +183,64 @@
   $("setupLang")  .addEventListener("change", e=>{ state.settings.lang = e.target.value; applyLang(state.settings.lang); saveSettings(state.settings); });
   $("setupTheme") .addEventListener("change", e=>{ state.settings.theme = e.target.value; applyTheme(state.settings.theme); saveSettings(state.settings); });
   $("setupStart").addEventListener("click", ()=>{
-    const profile = {
-      name: $("setupName").value.trim().slice(0,24),
-      avatar: state.pickedAvatar||0,
+    const name = $("setupName").value.trim().slice(0,24);
+    const profile = findProfile(name) || {
+      name,
+      avatar: Number($("avatarGrid").dataset.avatar),
       joined: todayKey(),
     };
-    loadProfile(profile);
-    saveJSON(STORE.prof, profile);
+    if (profile.suffix !== undefined && !saveJSON(STORE.prof, profile)) return;
+    if (!loadProfile(profile)) return;
     toast(window.t("toast.welcome", {name:profile.name}));
     showScreen("screen-menu");
     renderMenu();
     syncRoute();
     bootPythonInBackground();
   });
+
+  function localDay(timestamp){
+    const date = new Date(timestamp);
+    return new Date(timestamp - date.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  }
+  function showProfile(){
+    const xp = computeTotalXP();
+    $("profileLevel").textContent = 1 + Math.floor(xp / 100);
+    $("profileXp").textContent = xp;
+    $("practiceDays").textContent = (loadJSON(STORE.days) || []).length;
+    $("profileDisplay").textContent = $("profileName").value = state.user.name;
+    $("profileError").textContent = "";
+    renderAvatarGrid($("profileGrid"), state.user.avatar || 0);
+    showScreen("screen-profile");
+    $("profileTitle").focus();
+  }
+  $("profileName").oninput = () => {
+    $("profileError").textContent = "";
+    $("profileDisplay").textContent = $("profileName").value.trim() || state.user.name;
+  };
+  $("profileForm").onsubmit = event => {
+    event.preventDefault();
+    const name = $("profileName").value.trim();
+    if (!name) {
+      $("profileError").textContent = tr("Escribe un nombre.", "Enter a name.");
+      $("profileName").focus();
+      return;
+    }
+    const existing = findProfile(name);
+    const suffix = originalSuffix(name);
+    const reserved = !profiles().some(p => p.suffix === suffix) &&
+      (!suffix || ["pv_progress","pv_drafts","pv_work_history"].some(key => loadJSON(key + suffix)));
+    if ((existing && existing.suffix !== state.user.suffix) || (!existing && reserved)){
+      $("profileError").textContent = window.t("profile.duplicate");
+      $("profileName").focus();
+      return;
+    }
+    const profile = {...state.user, name, avatar: Number($("profileGrid").dataset.avatar)};
+    if (!saveProfile(profile)) return;
+    state.user = profile;
+    setRoute(null, true);
+    onMenu(false);
+    toast(window.t("profile.saved"));
+  };
 
   /* ---------------------- MENU ---------------------- */
   function renderMenu(){
@@ -303,11 +380,16 @@
     let id = "";
     try { id = match ? decodeURIComponent(match[1]) : ""; } catch {}
     if (state.busy) { if (state.currentLessonId) setRoute(state.currentLessonId, true); return; }
+    if (location.hash === "#perfil") {
+      if (state.currentLessonId) onMenu(false);
+      if (!$("screen-profile").classList.contains("active")) showProfile();
+      return;
+    }
     if (id && isUnlocked(id)) {
       if (state.currentLessonId !== id) openLesson(id, false);
     } else {
       if (location.hash) setRoute(null, true);
-      if (state.currentLessonId) onMenu(false);
+      if (state.currentLessonId || $("screen-profile").classList.contains("active")) onMenu(false);
     }
   }
   window.addEventListener("popstate", syncRoute);
@@ -407,8 +489,14 @@
   }
 
   function recordWork(id, kind, code, stdin, result){
+    const when = Date.now();
+    if (kind === "run" || kind === "check"){
+      const days = new Set(loadJSON(STORE.days) || []);
+      days.add(localDay(when));
+      saveJSON(STORE.days, [...days]);
+    }
     const entries = state.history[id] || [];
-    entries.unshift({kind, code, stdin, result: String(result || "").slice(0, 3000), when: Date.now()});
+    entries.unshift({kind, code, stdin, result: String(result || "").slice(0, 3000), when});
     state.history[id] = entries.slice(0, 10);
     try { saveJSON(STORE.history, state.history); }
     catch { toast(tr("No se pudo guardar el historial local.", "Could not save local history.")); }
