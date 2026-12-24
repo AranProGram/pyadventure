@@ -1,6 +1,16 @@
 /* i18n dictionary — swap strings via data-i18n="key" on any element */
 window.I18N = {
   es: {
+    "journey.label":"RUTA DE APRENDIZAJE",
+    "journey.modules_label":"CONTENIDO DEL CURSO",
+    "journey.modules":"Tu ruta por módulos",
+    "journey.expand":"Abre un módulo para explorar sus lecciones.",
+    "journey.lessons":"Lecciones",
+    "journey.idea":"IDEA CLAVE",
+    "journey.previous":"← Anterior",
+    "journey.next":"Siguiente →",
+    "journey.progress":"{done} de {total} lecciones completadas",
+    "journey.open":"Abrir módulo",
     "setup.welcome":"Bienvenido, futuro programador",
     "setup.tagline":"Aprende Python ejecutando código real, directamente en tu navegador.",
     "setup.username":"¿Cómo te llamas?",
@@ -49,6 +59,16 @@ window.I18N = {
     "out.killed":"⏹ Cancelado"
   },
   en: {
+    "journey.label":"LEARNING PATH",
+    "journey.modules_label":"COURSE CONTENT",
+    "journey.modules":"Your module roadmap",
+    "journey.expand":"Open a module to explore its lessons.",
+    "journey.lessons":"Lessons",
+    "journey.idea":"KEY IDEA",
+    "journey.previous":"← Previous",
+    "journey.next":"Next →",
+    "journey.progress":"{done} of {total} lessons completed",
+    "journey.open":"Open module",
     "setup.welcome":"Welcome, future developer",
     "setup.tagline":"Learn Python by running real code, right in your browser.",
     "setup.username":"What's your name?",
