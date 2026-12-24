@@ -1,0 +1,12 @@
+#reviewStart { display:block; margin:18px auto; color:var(--muted); padding:10px 16px }
+#reviewDialog { width:min(440px,92vw); background:var(--panel); color:var(--text); border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:var(--shadow); line-height:1.6 }
+#reviewDialog::backdrop { background:#090717ad }
+#reviewDialog form { float:right }
+#reviewDialog h2 { font-size:19px; margin-right:40px }
+#reviewCode { font:600 clamp(11px,3.3vw,16px) monospace; text-align:center; width:100%; padding:14px 0; border:1px solid var(--line); color:var(--text); background:var(--bg); border-radius:10px }
+#reviewLink { display:inline-block; margin:10px 16px 10px 0; font-weight:600 }
+#reviewVerify { padding:11px 16px; background:#5941d6; color:white }
+#reviewStatus { margin-bottom:0; color:var(--muted) }
+#reviewExit,#screen-lesson #lessonExit { border:1px solid var(--accent); background:var(--panel); color:var(--accent); font-weight:650; border-radius:20px; padding:7px 14px; align-self:center; margin:6px auto }
+[data-theme=dark] :is(#reviewLink,#reviewStart,#reviewExit) { color:#c7bcff }
+#reviewExit[hidden],#lessonExit[hidden] { display:none!important }
