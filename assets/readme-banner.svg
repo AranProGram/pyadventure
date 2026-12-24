@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 320" role="img" aria-label="PyVenture, curso interactivo de Python">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#0f1117"/>
+      <stop offset="1" stop-color="#1f2330"/>
+    </linearGradient>
+    <linearGradient id="snake" x2="1" y2="1">
+      <stop stop-color="#b3a5ff"/>
+      <stop offset=".55" stop-color="#7c5cff"/>
+      <stop offset="1" stop-color="#5038c6"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" fill="none" stroke="#38354f" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1000" height="320" rx="14" fill="url(#bg)"/>
+  <path d="M610 0h376q14 0 14 14v292q0 14-14 14H610z" fill="url(#grid)" opacity=".8"/>
+  <path d="M610 0v320" stroke="#38354f"/>
+  <g font-family="monospace" font-size="13" letter-spacing="2" fill="#a99bff">
+    <text x="40" y="39">PYVENTURE / LEARNING LAB</text>
+    <text x="640" y="39">FIG. 01</text>
+  </g>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="36" y="147" font-size="83" font-weight="800" letter-spacing="-5" fill="#e6e8ee">PyVenture</text>
+    <text x="41" y="187" font-size="23" fill="#c1b8ff">Aprende Python en el navegador</text>
+  </g>
+  <g font-family="monospace" font-size="13" fill="#a4abc0">
+    <text x="42" y="254">CÓDIGO REAL</text>
+    <text x="190" y="254">RETOS</text>
+    <text x="282" y="254">XP Y NIVELES</text>
+  </g>
+  <g fill="#22c55e">
+    <rect x="41" y="234" width="6" height="6"/>
+    <rect x="190" y="234" width="6" height="6"/>
+    <rect x="282" y="234" width="6" height="6"/>
+  </g>
+  <!-- Serpiente geométrica original. -->
+  <path d="M699 105h130v26h-79v27h111v-27h28v-26h-28V79H728v26z" fill="#403184" transform="translate(7 8)"/>
+  <path d="M699 105h130v26h-79v27h111v-27h28v-26h-28V79H728v26z" fill="url(#snake)"/>
+  <path d="M750 158v27h111v-27z" fill="#7c5cff"/>
+  <path d="M750 185h111v-9H750z" fill="#5038c6"/>
+  <rect x="848" y="91" width="10" height="10" rx="2" fill="#0f1117"/>
+  <rect x="850" y="92" width="3" height="3" fill="#e6e8ee"/>
+  <g fill="none" stroke="#a99bff" stroke-width="3">
+    <path d="M704 204l-17 13 17 13 M874 204l17 13-17 13 M802 198l-14 38"/>
+  </g>
+  <path d="M40 291h920" stroke="#34384a"/>
+  <rect x="40" y="290" width="132" height="3" fill="#7c5cff"/>
+  <text x="960" y="281" text-anchor="end" font-family="monospace" font-size="11" fill="#8b93a7">INTERACTIVE PYTHON</text>
+</svg>
