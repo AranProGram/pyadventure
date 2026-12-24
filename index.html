@@ -7,13 +7,14 @@
 <meta name="description" content="Curso interactivo de Python en el navegador. Ejecuta código real, gana XP y completa retos.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/styles.css">
+<link rel="stylesheet" href="assets/css/experience.css">
 </head>
 <body>
 
 <!-- ============= SETUP SCREEN ============= -->
 <section id="screen-setup" class="screen active">
   <div class="setup-card">
-    <div class="setup-logo">🐍 PyVenture</div>
+    <div class="setup-logo"><span class="setup-mark" aria-hidden="true">Py</span> PyVenture</div>
     <h1 data-i18n="setup.welcome">Bienvenido, futuro programador</h1>
     <p class="muted" data-i18n="setup.tagline">Aprende Python ejecutando código real, directamente en tu navegador.</p>
 
@@ -72,21 +73,42 @@
   </header>
 
   <div class="menu-hero">
-    <h1>🐍 PyVenture</h1>
-    <p class="muted" data-i18n="menu.subtitle">Curso interactivo de Python. Ejecuta código real, resuelve retos, sube de nivel.</p>
-    <div class="menu-cta">
-      <button id="menuContinue" class="primary big">▶ <span data-i18n="menu.continue">Continuar donde lo dejé</span></button>
-      <button id="menuStart" class="ghost big" data-i18n="menu.start_over">Empezar desde el principio</button>
+    <div class="hero-copy">
+      <div class="eyebrow-label"><span class="live-dot"></span><span data-i18n="journey.label">RUTA DE APRENDIZAJE</span></div>
+      <h1>PyVenture</h1>
+      <p class="muted" data-i18n="menu.subtitle">Curso interactivo de Python. Ejecuta código real, resuelve retos, sube de nivel.</p>
+      <div class="menu-cta">
+        <button id="menuContinue" class="primary big">▶ <span data-i18n="menu.continue">Continuar donde lo dejé</span></button>
+        <button id="menuStart" class="ghost big" data-i18n="menu.start_over">Empezar desde el principio</button>
+      </div>
+      <div class="journey-progress"><span id="menuProgress"></span><div class="progress-track"><span id="menuProgressFill"></span></div></div>
+    </div>
+    <div class="hero-scene" aria-hidden="true">
+      <div class="scene-grid"></div>
+      <div class="cube">
+        <div class="face front">Py<span>_</span></div>
+        <div class="face back">Py</div>
+        <div class="face right"></div>
+        <div class="face left"></div>
+        <div class="face top-face">✦</div>
+        <div class="face bottom-face"></div>
+      </div>
+      <span class="scene-caption">PY / 01</span>
     </div>
   </div>
-
+  <div class="journey-heading">
+    <div><div class="eyebrow-label" data-i18n="journey.modules_label">CONTENIDO DEL CURSO</div>
+    <h2 data-i18n="journey.modules">Tu ruta por módulos</h2></div>
+    <p class="muted" data-i18n="journey.expand">Abre un módulo para explorar sus lecciones.</p>
+  </div>
   <div id="modulesGrid" class="modules-grid"></div>
 </section>
 
 <!-- ============= LESSON SCREEN ============= -->
 <section id="screen-lesson" class="screen app-grid">
+  <button id="sidebarBackdrop" class="sidebar-backdrop" aria-label="Cerrar / Close"></button>
   <aside id="sidebar" class="sidebar">
-    <button id="btnMenu" class="sidebar-menu" title="Menú">☰</button>
+    <button id="btnMenu" class="sidebar-menu" title="Cerrar / Close" aria-label="Cerrar / Close">×</button>
     <div class="user-chip mini">
       <img id="lessonAvatar" alt="" width="32" height="32">
       <div>
@@ -104,8 +126,9 @@
 
   <main class="main">
     <div class="topbar">
-      <h2 id="lessonTitle">—</h2>
+      <div class="lesson-heading"><div id="lessonMeta" class="eyebrow-label"></div><h2 id="lessonTitle">—</h2></div>
       <div class="top-actions">
+        <button id="btnSidebarMobile" class="ghost mobile-lessons" aria-controls="sidebar" aria-expanded="false" data-i18n="journey.lessons">Lecciones</button>
         <button id="btnMenu2" class="ghost" data-i18n="lesson.back_menu">← Menú</button>
         <button id="btnLang2" class="ghost" title="Idioma">🌐</button>
         <button id="btnTheme2" class="ghost" title="Tema">🌓</button>
@@ -115,8 +138,13 @@
     <div class="content">
       <div class="pane theory-pane">
         <h3>📘 <span data-i18n="lesson.explanation">Explicación de esta lección</span></h3>
+        <div class="lesson-brief"><div class="eyebrow-label" data-i18n="journey.idea">IDEA CLAVE</div><p id="lessonNote"></p></div>
         <div id="theory" class="theory"></div>
         <div id="exerciseBox" class="exercise-box"></div>
+        <div class="lesson-navigation">
+          <button id="prevLesson" class="ghost" data-i18n="journey.previous">← Anterior</button>
+          <button id="nextLesson" class="ghost" data-i18n="journey.next">Siguiente →</button>
+        </div>
       </div>
 
       <div class="pane code-pane">
@@ -164,6 +192,7 @@
 <script src="assets/i18n.js"></script>
 <script src="assets/avatars.js"></script>
 <script src="assets/lessons.js"></script>
+<script src="assets/lesson-notes.js"></script>
 <script src="assets/runner.js"></script>
 <script src="assets/app.js"></script>
 </body>
