@@ -3,7 +3,16 @@
   const {url, publishableKey} = window.PV_CLOUD;
   if (!window.PV_CLOUD.enabled) return;
   const key = "pyventure-session";
-  let client, uid, request, pending = false;
+  const selectionKey = "pyventure-selected-profile";
+  let client, uid, activeProfile, request, pending = false;
+  function profileSuffix(id){
+    return "@account-" + uid + (id === uid ? "" : ":" + id);
+  }
+  function switchProfile(){
+    sessionStorage.removeItem(selectionKey);
+    history.replaceState(null,"",location.pathname);
+    location.reload();
+  }
   const $ = id => document.getElementById(id);
   const t = (es,en) => document.documentElement.lang === "en" ? en : es;
   const report = message => { $("authStatus").textContent = message; };
@@ -33,12 +42,13 @@
   async function logout(){
     uid = null;
     try { await client?.auth.signOut({scope:"local"}); }
-    finally { sessionStorage.removeItem(key); history.replaceState(null,"",location.pathname); location.reload(); }
+    finally { sessionStorage.removeItem(key); switchProfile(); }
   }
   async function sync(profile){
-    if (!uid) throw Error("Missing session");
+    if (!uid || !activeProfile) throw Error("Missing profile");
     const id = uid;
-    const suffix = "@account-" + id;
+    const profileId = activeProfile;
+    const suffix = profileSuffix(profileId);
     const progressKey = "pv_progress"+suffix, daysKey = "pv_practice_days"+suffix;
     const read = k => JSON.parse(localStorage.getItem(k) || "null");
     const completed = {};
@@ -46,10 +56,10 @@
     for (const {id} of window.LESSONS) {
       if (progress[id]?.done) completed[id] = progress[id].when || 0;
     }
-    const args = {p_completed:completed, p_practice:Object.fromEntries((read(daysKey)||[]).map(d=>[d,true]))};
+    const args = {p_profile:profileId, p_completed:completed, p_practice:Object.fromEntries((read(daysKey)||[]).map(d=>[d,true]))};
     if (profile) Object.assign(args,{p_name:profile.name,p_avatar:profile.avatar});
-    const {data,error} = await client.rpc("pyventure_sync",args).single();
-    if (error || data?.user_id !== id || uid !== id) throw error || Error("Session changed");
+    const {data,error} = await client.rpc("pyventure_profile_sync",args).single();
+    if (error || data?.user_id !== id || uid !== id || data.profile_id !== profileId || activeProfile !== profileId) throw error || Error("Session changed");
     // Include any work completed while this request was in flight.
     const merged = read(progressKey) || {};
     for (const {id} of window.LESSONS) {
@@ -83,13 +93,18 @@
     const register = $("setupStart"), legal = $("setupLegal");
     const submit = $("sendCode");
     const imports = $("importProfile");
+    let choices = [];
     let phase = "email", busy = false, cooldown = 0;
     const action = (es,en) => {submit.textContent = t(es,en);};
     function view(step){
       phase = step;
-      form.hidden = step === "profile";
+      const picking = step === "choose";
+      $("profilePicker").hidden = !picking;
+      $("screen-setup").classList.toggle("choosing", picking);
+      legal.closest("label").hidden = picking || step === "profile";
+      form.hidden = picking || step === "profile";
       $("sendCode").hidden = form.hidden;
-      $("registration").hidden = register.hidden = !form.hidden;
+      $("registration").hidden = register.hidden = step !== "profile";
       $("otpBox").hidden = step !== "code";
       code.disabled = step !== "code";
       email.readOnly = step !== "email";
@@ -98,22 +113,65 @@
       $("setupTitle").textContent = form.hidden ? t("Crea tu perfil","Create your profile") : t("Accede a PyVenture","Access PyVenture");
       $("setupInfo").textContent = form.hidden ? t("Tu progreso se vinculará a tu correo verificado.","Your progress will be linked to your verified email.") :
         t("Regístrate o inicia sesión con un código de un solo uso. Sin contraseña.","Sign up or sign in with a one-time code. No password needed.");
+      if (picking) {
+        $("setupTitle").textContent = t("¿Quién va a practicar?","Who’s practicing?");
+        $("setupInfo").textContent = t("Cada perfil tiene su propio progreso.","Each profile has its own progress.");
+        renderChoices();
+      }
       if (step === "code") action("Verificar código","Verify code");
       else action("Enviar código","Send code");
       legal.disabled = step !== "email";
       if (step === "profile") legal.checked = true;
       if (step !== "code") clearInterval(cooldown);
     }
-    async function resume(user){
+    function createForm(){
+      view("profile");
+      report("");
+      $("setupName").focus();
+    }
+    function renderChoices(){
+      const grid = $("profileChoices");
+      grid.replaceChildren();
+      for (const profile of choices){
+        const button = document.createElement("button");
+        const avatar = document.createElement("img");
+        avatar.src = window.AVATARS[profile.avatar];
+        avatar.alt = "";
+        const name = document.createElement("strong");
+        name.textContent = profile.display_name;
+        const progress = document.createElement("small");
+        const count = window.LESSONS.filter(l=>Object.hasOwn(profile.completed,l.id)).length;
+        progress.textContent = count + " / " + window.LESSONS.length + t(" lecciones"," lessons");
+        button.append(avatar,name,progress);
+        button.onclick = ()=>perform(()=>selectProfile(profile.profile_id));
+        grid.append(button);
+      }
+      const add = document.createElement("button");
+      add.className = "new-profile";
+      add.textContent = t("Añadir perfil","Add profile");
+      add.onclick = ()=>{ if (!busy) createForm(); };
+      grid.append(add);
+    }
+    async function selectProfile(id){
+      activeProfile = id;
+      const profile = await sync();
+      sessionStorage.setItem(selectionKey,JSON.stringify({uid,id}));
+      enter(profile);
+    }
+    async function resume(user, restore = false){
       if (!user?.email_confirmed_at) throw Error("Unverified");
       uid = user.id;
-      const {data,error} = await client.from("pyventure_progress").select("user_id").eq("user_id",uid).maybeSingle();
+      const {data,error} = await client.from("pyventure_progress")
+        .select("profile_id,display_name,avatar,completed").eq("user_id",uid).order("display_name");
       if (error) throw error;
       clearInterval(cooldown);
-      if (data) return enter(await sync());
-      view("profile");
-      report(t("Correo verificado. Elige tu nombre y avatar.","Email verified. Choose your name and avatar."));
-      $("setupName").focus();
+      choices = data;
+      const saved = restore && JSON.parse(sessionStorage.getItem(selectionKey) || "null");
+      if (saved?.uid === uid && choices.some(p=>p.profile_id === saved.id)) return selectProfile(saved.id);
+      sessionStorage.removeItem(selectionKey);
+      report("");
+      if (!choices.length) return createForm();
+      view("choose");
     }
     $("authArea").hidden = false;
     $("sendCode").hidden = false;
@@ -123,7 +181,13 @@
     $("profileHint").dataset.i18n = "account.hint";
     $("profileHint").textContent = window.t("account.hint");
     $("setupLang").addEventListener("change",()=>{ view(phase); report(""); });
-    $("cancelAccount").onclick = logout;
+    $("pickerLogout").onclick = logout;
+    $("cancelAccount").onclick = ()=>{
+      if (busy) return;
+      if (!choices.length) return logout();
+      report("");
+      view("choose");
+    };
     $("changeEmail").onclick = ()=>{
       if (busy) return;
       code.value = "";
@@ -132,7 +196,7 @@
       email.focus();
     };
     $("syncRetry").onclick = ()=>queue().then(ok=>{if(ok) location.reload();});
-    window.addEventListener("online",()=>{if(uid && !$("screen-setup").classList.contains("active")) queue();});
+    window.addEventListener("online",()=>{if(activeProfile && !$("screen-setup").classList.contains("active")) queue();});
     imports.add(new Option(t("Empezar sin importar","Start fresh"),""));
     localProfiles.forEach((p,i)=>imports.add(new Option(p.name,String(i))));
     $("importBox").hidden = !localProfiles.length;
@@ -143,9 +207,9 @@
       $("avatarGrid").children[old.avatar || 0].click();
       $("setupName").dispatchEvent(new Event("input"));
     };
-    function importLocal(old){
+    function importLocal(old,id){
       const read = (prefix) => JSON.parse(localStorage.getItem(prefix + old.suffix) || "null");
-      const suffix = "@account-" + uid;
+      const suffix = profileSuffix(id);
       const progress = read("pv_progress") || {};
       const days = new Set(read("pv_practice_days") || []);
       for (const row of [...Object.values(progress), ...Object.values(read("pv_work_history") || {}).flat()]){
@@ -172,8 +236,22 @@
     }
     register.onclick = () => perform(async()=>{
       if (!uid || phase !== "profile" || !legal.checked || !$("setupName").value.trim()) return;
-      if (imports.value) importLocal(localProfiles[imports.value]);
-      enter(await sync({name:$("setupName").value.trim(),avatar:Number($("avatarGrid").dataset.avatar)}));
+      const name = $("setupName").value.trim();
+      const id = crypto.randomUUID();
+      const row = {
+        profile_id:id, display_name:name, avatar:Number($("avatarGrid").dataset.avatar)
+      };
+      const {error} = await client.from("pyventure_progress").insert(row);
+      if (error?.code === "23505") return report(window.t("profile.taken"));
+      if (error) throw error;
+      choices.push({...row,completed:{}});
+      try {
+        if (imports.value) importLocal(localProfiles[imports.value],id);
+        await selectProfile(id);
+      } catch (error) {
+        view("choose");
+        throw error;
+      }
     });
     form.onsubmit = event=>{
       event.preventDefault();
@@ -212,10 +290,10 @@
       const {auth} = await connect();
       const {data,error} = await auth.getUser();
       if (error) return report(t("Vuelve a iniciar sesión.","Please sign in again."));
-      await resume(data.user);
+      await resume(data.user,true);
     });
   }
-  window.PVAccount = {start,logout,queue,sync};
+  window.PVAccount = {start,logout,queue,sync,switchProfile};
 })();
 
 if (window.PVAccount) {

@@ -264,8 +264,8 @@
         setRoute(null,true);
         onMenu(false);
         toast(window.t("profile.saved"));
-      } catch {
-        $("profileError").textContent = tr("No se pudo guardar. Vuelve a intentarlo.","Could not save. Try again.");
+      } catch (error) {
+        $("profileError").textContent = error.code === "23505" ? window.t("profile.taken") : tr("No se pudo guardar. Vuelve a intentarlo.","Could not save. Try again.");
       } finally { button.disabled = false; }
       return;
     }
@@ -367,6 +367,11 @@
   });
   $("menuStart").addEventListener("click", ()=> openLesson(window.LESSONS[0].id));
   $("showModules").onclick = () => $("modulesDialog").showModal();
+  $("switchProfile").onclick = $("profileSwitch").onclick = async () => {
+    if (!await account.queue() &&
+        !confirm(tr("Hay cambios pendientes en este dispositivo. ¿Cambiar de perfil igualmente?", "Unsynced changes on this device. Switch anyway?"))) return;
+    account.switchProfile();
+  };
   $("btnLogout").onclick = async () => {
     if (account) {
       if (!await account.queue() &&

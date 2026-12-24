@@ -33,3 +33,9 @@ El cliente solo admite una clave pública `sb_publishable_`. La migración de es
 ## Qué se recupera
 
 El primer acceso permite elegir voluntariamente un perfil anterior en el dispositivo donde se practicaba. Se sincronizan nombre, avatar, lecciones completadas y días de práctica. Los XP y el nivel se calculan a partir de las lecciones. El código, los borradores y el historial se quedan en el dispositivo. Si aparece «Sin sincronizar», pulsa «Reintentar» antes de cambiar de dispositivo.
+
+## Varios perfiles por correo
+
+Aplica las migraciones en orden en una instalación nueva. La segunda asigna a cada perfil original el identificador de su cuenta para conservar sus datos y sus borradores locales. Los demás perfiles tienen identificadores propios. La política de acceso restringe las filas a su cuenta y la sincronización filtra además por perfil.
+
+Para probarlo, entra en «Cambiar perfil», añade otro nombre y comprueba que empieza con cero XP. Completa una lección y vuelve al primer perfil. Comprueba los dos avances desde otro navegador con el mismo correo. Cualquier persona con la sesión abierta puede cambiar de perfil sin otro código.

@@ -613,3 +613,67 @@ button:focus-visible, a:focus-visible, summary:focus-visible, textarea:focus-vis
   position: fixed; bottom: 12px; left: 12px; z-index: 80;
   background: #ffdd90; color: #281e0c; padding: 12px;
 }
+
+/* Profiles within one verified account */
+.choosing .setup-card { max-width: 760px; text-align: center; }
+.choosing .setup-logo { justify-content: center; }
+.choosing .setup-row { margin-inline: auto; max-width: 340px; text-align: left; }
+.choosing #setupTitle { margin-top: 20px; font-size: clamp(24px, 4vw, 32px); }
+#profileChoices {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 28px 0;
+}
+#profileChoices button {
+  flex: 0 1 152px;
+  max-width: calc(50% - 7px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 8px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  font: 600 16px/1.35 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+#profileChoices button:hover, #profileChoices button:focus-visible { border-color: var(--accent); }
+#profileChoices img, #profileChoices .new-profile::before {
+  width: min(86px, 86%);
+  aspect-ratio: 1;
+  border-radius: 26%;
+  margin-bottom: 6px;
+}
+#profileChoices small { color: var(--muted); font-weight: 500; }
+#profileChoices .new-profile { background: transparent; border: 2px dashed var(--muted); color: var(--accent); }
+#profileChoices .new-profile::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  background: var(--panel2);
+  font: 300 48px/1 system-ui;
+}
+.profile-tools { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; }
+#profileLink { min-width: 0; }
+#profileLink > div { min-width: 0; }
+#profileLink .user-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 20ch; }
+#switchProfile, #profileSwitch, #pickerLogout {
+  font: 600 14px/1.35 system-ui;
+  color: var(--accent);
+  min-height: 42px;
+  flex-shrink: 0;
+}
+#profileSwitch { margin-bottom: 16px; }
+@media (max-width: 720px) {
+  #switchProfile { padding: 6px; font-size: 13px; }
+  #profileLink { gap: 6px; padding-right: 8px; }
+}
+@media (max-width: 700px) and (max-height: 550px) {
+  .profile-tools { max-width: 42%; }
+  #screen-menu .profile-tools #profileLink { max-width: none; }
+  #profileLink .user-meta, #profileLink svg { display: none; }
+  #switchProfile { max-width: 80px; }
+}
