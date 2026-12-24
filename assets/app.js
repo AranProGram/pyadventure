@@ -67,7 +67,28 @@
   });
 
   /* ---------------------- BOOT ---------------------- */
-  function init(){
+  const access = window.PVAccess;
+  async function loadCourse(){
+    if(!access) return true;
+    try {
+      await access.load(state.user.suffix);
+      reconcile();
+      return true;
+    } catch {
+      state.user=null;
+      showSetup();
+      $("setupInfo").textContent=tr("No se pudo cargar el curso. Recarga para reintentar.","Course unavailable. Reload to retry.");
+      return false;
+    }
+  }
+  function reconcile(){
+    if(!access || reviewer) return;
+    window.LESSONS.forEach(({id},index)=>{
+      if(index>=access.done) delete state.progress[id];
+      else if(!state.progress[id]?.done) state.progress[id]={done:true};
+    });
+  }
+  async function init(){
     applyTheme(state.settings.theme);
     applyLang(state.settings.lang);
     if (account) {
@@ -77,8 +98,9 @@
       if (current?.name && !findProfile(current.name)) {
         saved.push({...current,suffix:current.suffix ?? originalSuffix(current.name)});
       }
-      account.start(profile=>{
+      account.start(async profile=>{
         loadProfile(profile);
+        if(!await loadCourse()) return;
         showScreen("screen-menu");
         renderMenu();
         syncRoute();
@@ -89,6 +111,7 @@
     // Decide which screen to show
     const profile = loadJSON(STORE.prof);
     if (profile && profile.name && loadProfile(profile)){
+      if(!await loadCourse()) return;
       showScreen("screen-menu");
       renderMenu();
       syncRoute();
@@ -213,7 +236,7 @@
   $("setupLegal") .addEventListener("change", setSetupStartEnabled);
   $("setupLang")  .addEventListener("change", e=>{ state.settings.lang = e.target.value; applyLang(state.settings.lang); saveSettings(state.settings); });
   $("setupTheme") .addEventListener("change", e=>{ state.settings.theme = e.target.value; applyTheme(state.settings.theme); saveSettings(state.settings); });
-  if (!account) $("setupStart").addEventListener("click", ()=>{
+  if (!account) $("setupStart").addEventListener("click", async ()=>{
     const name = $("setupName").value.trim().slice(0,24);
     const profile = findProfile(name) || {
       name,
@@ -222,6 +245,8 @@
     };
     if (profile.suffix !== undefined && !saveJSON(STORE.prof, profile)) return;
     if (!loadProfile(profile)) return;
+    $("setupStart").disabled=true;
+    if(!await loadCourse()) return;
     toast(window.t("toast.welcome", {name:profile.name}));
     showScreen("screen-menu");
     renderMenu();
@@ -299,9 +324,9 @@
     location.reload();
   };
   $("reviewExit").onclick = $("lessonExit").onclick = exitReview;
-  $("reviewStart").onclick = () => {
+  $("reviewStart").onclick = async () => {
     if (reviewer) return exitReview();
-    challenge = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
+    challenge = access ? await access.challenge() : Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,"0")).join("");
     deadline = performance.now() + 600000;
     $("reviewCode").value = challenge;
     $("reviewTitle").textContent = tr("Modo administrador", "Admin mode");
@@ -309,8 +334,8 @@
       "Solo AranProGram y BeaaHer. Copia este código de 10 minutos. Nunca apruebes códigos de otras personas.",
       "For AranProGram and BeaaHer only. Copy this 10-minute code. Never approve someone else’s code.");
     $("reviewSteps").textContent = tr(
-      "En GitHub Actions, pulsa Run workflow en main y pega el código. Confirma la ejecución y vuelve aquí cuando esté en verde. Tu usuario y el código aparecerán públicamente en GitHub. La revisión termina al recargar y no guarda cambios en tu progreso.",
-      "In GitHub Actions, select Run workflow on main and paste the code. Confirm and return when the run turns green. Your username and code appear publicly on GitHub. Reloading ends review mode. Your progress stays unchanged.");
+      "En GitHub Actions, pulsa Run workflow en main y pega el código. Confirma la ejecución y vuelve aquí cuando esté en verde. GitHub confirmará tu identidad. La revisión termina al recargar y no guarda cambios en tu progreso.",
+      "In GitHub Actions, select Run workflow on main and paste the code. Confirm and return when the run turns green. GitHub will confirm your identity. Reloading ends review mode. Your progress stays unchanged.");
     $("reviewVerify").textContent = tr("Verificar acceso", "Verify access");
     $("reviewStatus").textContent = "";
     $("reviewVerify").disabled = false;
@@ -332,20 +357,11 @@
     $("reviewVerify").disabled = true;
     message.textContent = tr("Consultando GitHub…", "Checking GitHub…");
     try {
-      const url = "https://api.github.com/repos/AranProGram/pyadventure/actions/workflows/pyventure-admin.yml/runs?event=workflow_dispatch&branch=main&per_page=30";
-      const response = await fetch(url, {cache:"no-store", credentials:"omit", referrerPolicy:"no-referrer", signal:AbortSignal.timeout(15000)});
-      if (!response.ok) throw new Error();
-      const {workflow_runs} = await response.json();
-      if (challenge !== current || !dialog.open || expired()) return;
-      const run = workflow_runs.find(r =>
-        r.display_title === "PyVenture / " + current && r.event === "workflow_dispatch" &&
-        r.head_branch === "main" && r.conclusion === "success" && r.run_attempt === 1 &&
-        ["aranprogram","beaaher"].includes(r.actor?.login?.toLowerCase()));
-      if (!run) {
-        message.textContent = tr("Todavía no hay una ejecución válida. Espera al visto bueno de GitHub y vuelve a verificar.", "No matching run yet. Wait for GitHub to finish and verify again.");
-        return;
-      }
-      reviewer = run.actor.login;
+      if (!access) throw Error();
+      const grant=await access.review();
+      if (challenge!==current || !dialog.open || expired()) return;
+      access.apply(grant);
+      reviewer=grant.actor;
       dialog.close();
       state.progress = Object.fromEntries(window.LESSONS.map(L => [L.id,{done:true}]));
       state.history = {};
@@ -360,13 +376,14 @@
       }
       onMenu();
     } catch {
-      if (challenge === current) message.textContent = tr("No se pudo consultar GitHub. Inténtalo más tarde.", "GitHub unavailable. Try again later.");
+      if (challenge === current) message.textContent = tr("Sin autorización. Espera al resultado de GitHub y vuelve a verificar.", "Not approved. Wait for GitHub to finish and retry.");
     } finally {
       if (challenge === current) $("reviewVerify").disabled = false;
     }
   };
   window.addEventListener("pageshow", e => { if (reviewer && e.persisted) exitReview(); });
   function renderMenu(){
+    reconcile();
     const exitLabel = "Admin · @" + reviewer + tr(" · Salir", " · Exit");
     for (const id of ["reviewExit","lessonExit"]) {
       $(id).hidden = !reviewer;
@@ -386,6 +403,7 @@
   function tr(es, en){ return state.settings.lang === "en" ? en : es; }
   function isUnlocked(id){
     const index = window.LESSONS.findIndex(L => L.id === id);
+    if(access) return index>=0 && (reviewer || index<=access.done);
     return index >= 0 && (state.progress[id]?.done || window.LESSONS.slice(0, index).every(L => state.progress[L.id]?.done));
   }
   function renderModulesGrid(){
@@ -503,6 +521,7 @@
     if (state.currentLessonId) saveCurrentDraft();
     state.currentLessonId = id;
     if (!reviewer) state.progress = loadJSON(STORE.prog) || {};
+    reconcile();
     $("screen-lesson").classList.remove("show-sidebar");
     $("btnSidebarMobile").setAttribute("aria-expanded", "false");
     $("modulesDialog").close();
@@ -597,6 +616,8 @@
     }
     $("prevLesson").disabled = index === 0;
     $("nextLesson").disabled = index === window.LESSONS.length - 1 || !isUnlocked(window.LESSONS[index + 1]?.id);
+    $("solBtn").hidden=!!access && !reviewer && index>=access.done;
+    $("solBtn").style.display=$("solBtn").hidden?"none":"";
     $("historyNotice").hidden = !!reviewer;
     renderHistory(id);
     $("theory").innerHTML = lang === "en" ? (L.theoryEn || L.theory || "") : (L.theory || "");
@@ -621,6 +642,7 @@
     $("output").textContent = window.t("out.ready");
     $("output").className = "out";
     $("checkBar").style.display = "none";
+    if (access) $("checkBtn").title=tr("Se enviará la salida de las pruebas al servidor. Evita datos personales.","Test output will be sent to the server. Avoid personal data.");
     $("checkBar").innerHTML = "";
     $("hintInline").style.display = "none";
     renderSidebar();
@@ -730,6 +752,7 @@
     let setupPy = "";
     let allOK = true;
     const results = [];
+    const outputs = [];
 
     // Run each check independently
     for (const [checkIndex, c] of L.checks.entries()){
@@ -752,6 +775,7 @@
       }
       const userCopy = code;     // we re-exec this inside an isolated namespace
       const r = await window.PyRunner.runCheck(setupPy, c.py, inputs, userCopy);
+      outputs.push(r.output);
       chip.className = "chip " + (r.ok ? "pass" : "fail");
       chip.textContent = (r.ok ? "✓ " : "✗ ") + label +
         (r.ok ? "" : " — " + (state.settings.lang === "en" ? tr("Revisa el resultado", "Check your output") : r.detail.replace(/^FAIL:/,"")));
@@ -762,6 +786,11 @@
     recordWork(L.id, "check", code, $("stdin").value, results.join("\n"));
 
     if (allOK){
+      if(access && !reviewer && !state.progress[L.id]?.done){
+        await access.submit(L.id,outputs);
+        $("solBtn").hidden=false;
+        $("solBtn").style.display="";
+      }
       if (!state.progress[L.id]){
         state.progress[L.id] = { done:true, when: Date.now() };
         state.progress._lastVisit = state.progress._lastVisit || { streak:0, last:todayKey() };
@@ -791,11 +820,16 @@
     $("hintInline").textContent = hint;
     toast(window.t("toast.hint",{hint}));
   }
-  function onSolution(){
+  async function onSolution(){
     if (!confirm(window.t("confirm.solution"))) return;
     const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
     if (!L) return;
-    $("code").value = L.solution;
+    try {
+      const solution=reviewer || !access ? L.solution : await access.solution(L.id);
+      if (state.currentLessonId!==L.id) return;
+      $("code").value=solution;
+      updateInputBox();
+    } catch {toast(tr("Solución no disponible.","Solution unavailable."));return;}
     toast(window.t("toast.solution"));
   }
   function onReset(){
@@ -820,6 +854,7 @@
     if (state.busy) return;
     saveCurrentDraft();
     state.currentLessonId = null;
+    reconcile();
     $("screen-lesson").classList.remove("show-sidebar");
     showScreen("screen-menu");
     renderMenu();

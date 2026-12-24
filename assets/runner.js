@@ -99,6 +99,7 @@ try:
 except Exception as _uerr:
     print(f"FAIL:error_usuario {_uerr}")
 
+_PV_RESULT = _OUT.getvalue()
 _NS["_print"]   = _print
 _NS["_OUT"]     = _OUT
 _NS["_INPUTS"]  = _INPUTS_JS
@@ -130,7 +131,7 @@ except Exception as _cerr:
     // Acceptable pass: exact "OK"
     const executionFailed = lines.some(line => /^FAIL:(error_usuario|setup|check)\b/.test(line));
     const ok = last === "OK" && !executionFailed;
-    return { ok, detail: ok ? "OK" : (lines.find(line => /^FAIL:(error_usuario|setup|check)\b/.test(line)) || last) };
+    return { ok, output: await py.runPythonAsync("_PV_RESULT"), detail: ok ? "OK" : (lines.find(line => /^FAIL:(error_usuario|setup|check)\b/.test(line)) || last) };
   }
 
   globalThis.PyRunner = { run, runCheck, boot: bootPyodide };

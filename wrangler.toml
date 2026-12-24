@@ -1,0 +1,8 @@
+name = "pyadventure"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pyventure-access"
+database_id = "87038731-4c5e-4094-af5e-02f93ab03014"
