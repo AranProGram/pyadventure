@@ -1,34 +1,53 @@
-<!DOCTYPE html>
-<html lang="es" data-theme="dark"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Contacto · PyVenture</title>
-<link rel="stylesheet" href="../assets/css/styles.css">
-<style>main{max-width:780px;margin:40px auto;padding:24px 28px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-h1{color:var(--accent)}h2{color:var(--accent2);margin-top:20px}
-.card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;align-items:center;gap:14px;margin:20px 0}</style>
-</head><body><main>
-<h1>Contacto</h1>
-<p>¿Tienes una sugerencia, has visto un error o quieres enviar tus ejercicios? Escríbeme.</p>
-
-<div class="card">
-  <div style="font-size:42px">👤</div>
-  <div>
-    <div><b>Arán Alfaro Fortuny</b></div>
-    <div>📧 <a href="mailto:trisararan@gmail.com">trisararan@gmail.com</a></div>
-    <div class="muted" style="font-size:12px;margin-top:4px">El teléfono es privado y no se comparte.</div>
-  </div>
-</div>
-
-<h2>Tiempo de respuesta</h2>
-<p>Suelo contestar entre 1 y 3 días lectivos.</p>
-<h2>Reportes</h2>
-<p>Si encuentras un bug, incluye:</p>
-<ol>
-  <li>Qué estabas intentando hacer.</li>
-  <li>El código que escribiste.</li>
-  <li>Qué esperabas y qué pasó.</li>
-  <li>Navegador y versión.</li>
-</ol>
-
-<p style="margin-top:30px">← <a href="../index.html">Volver a PyVenture</a></p>
-</main></body></html>
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto · PyVenture</title>
+  <script src="../assets/preferences.js"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/experience.css">
+  <link rel="stylesheet" href="../assets/css/legal.css">
+  <script src="../assets/legal-portal.js" defer></script>
+</head>
+<body class="legal-body">
+  <header class="legal-header">
+    <a class="legal-brand" href="../index.html">PyVenture</a>
+    <div class="legal-controls">
+      <button id="legalLang" type="button">English</button>
+      <button id="legalTheme" type="button">Tema claro</button>
+    </div>
+  </header>
+  <main class="legal-main">
+    <nav class="legal-nav" aria-label="Información">
+      <a href="acuerdo.html" data-es="Acuerdo" data-en="Agreement">Acuerdo</a>
+      <a href="terminos.html" data-es="Términos" data-en="Terms">Términos</a>
+      <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+      <a href="contacto.html" aria-current="page" data-es="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+    <section data-language="es">
+      <h1>Contacto</h1>
+      <p>¿Tienes una sugerencia o encontraste un error? Puedes escribir al responsable del proyecto.</p>
+      <div class="contact-card">
+        <strong>Arán Alfaro Fortuny</strong>
+        <a class="contact-link" href="mailto:trisararan@gmail.com?subject=PyVenture">Escribir por correo ↗</a>
+      </div>
+      <h2>Al informar de un error</h2>
+      <p>Indica la lección, qué esperabas y qué ocurrió. Si ayuda, añade el navegador y un ejemplo pequeño de código sin datos personales.</p>
+      <p>Para solicitudes sobre datos personales, indica «Privacidad» en el asunto. Consulta la <a href="privacidad.html">información de privacidad</a>.</p>
+    </section>
+    <section data-language="en" hidden>
+      <h1>Contact</h1>
+      <p>Have a suggestion or found a bug? You can write to the project owner.</p>
+      <div class="contact-card">
+        <strong>Arán Alfaro Fortuny</strong>
+        <a class="contact-link" href="mailto:trisararan@gmail.com?subject=PyVenture">Write an email ↗</a>
+      </div>
+      <h2>Reporting a bug</h2>
+      <p>Include the lesson, what you expected and what happened. If useful, add your browser and a small code example without personal data.</p>
+      <p>For personal data requests, use “Privacy” in the subject. Read the <a href="privacidad.html">privacy information</a>.</p>
+    </section>
+    <a class="back-course" href="../index.html" data-es="← Volver a PyVenture" data-en="← Back to PyVenture">← Volver a PyVenture</a>
+  </main>
+</body>
+</html>
