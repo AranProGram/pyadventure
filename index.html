@@ -21,10 +21,11 @@
     <p class="muted" data-i18n="setup.tagline">Aprende Python ejecutando código real, directamente en tu navegador.</p>
 
     <div class="setup-field">
-      <label data-i18n="setup.username">¿Cómo te llamas?</label>
+      <label for="setupName" data-i18n="setup.username">¿Cómo te llamas?</label>
       <input id="setupName" type="text" maxlength="24" placeholder="Tu nombre" data-i18n-placeholder="setup.placeholder" autocomplete="off">
     </div>
 
+    <small class="muted" data-i18n="setup.resume">Usa el mismo nombre para recuperar tu progreso en este navegador.</small>
     <div class="setup-field">
       <label data-i18n="setup.avatar">Elige tu avatar</label>
       <div id="avatarGrid" class="avatar-grid"></div>
@@ -32,14 +33,14 @@
 
     <div class="setup-row">
       <div class="setup-field flex">
-        <label data-i18n="setup.language">Idioma</label>
+        <label for="setupLang" data-i18n="setup.language">Idioma</label>
         <select id="setupLang">
           <option value="es">Español</option>
           <option value="en">English</option>
         </select>
       </div>
       <div class="setup-field flex">
-        <label data-i18n="setup.theme">Tema</label>
+        <label for="setupTheme" data-i18n="setup.theme">Tema</label>
         <select id="setupTheme">
           <option value="dark" data-i18n="theme.dark">Oscuro</option>
           <option value="light" data-i18n="theme.light">Claro</option>
@@ -67,10 +68,22 @@
       </div>
     </div>
     <div class="menu-actions">
-      <button id="btnLang" class="ghost" title="Idioma" data-i18n-title="ui.language">🌐 ES/EN</button>
-      <button id="btnTheme" class="ghost" title="Tema" data-i18n-title="ui.theme">🌓</button>
-      <a href="legal/contacto.html" target="_blank" class="ghost" data-i18n="menu.contact">Contacto</a>
-      <button id="btnReset" class="ghost danger" data-i18n="menu.reset">Borrar progreso</button>
+      <button id="btnLang" data-i18n-title="ui.language">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>
+        <span id="langCode">ES</span>
+      </button>
+      <button id="btnTheme" data-i18n-title="ui.theme">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg>
+        <span data-i18n="ui.theme">Tema</span>
+      </button>
+      <a href="legal/contacto.html" target="_blank" data-i18n-title="menu.contact">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></svg>
+        <span data-i18n="menu.contact">Contacto</span>
+      </a>
+      <button id="btnLogout" data-i18n-title="menu.logout">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M9 12h12m-5-5 5 5-5 5"/></svg>
+        <span data-i18n="menu.logout">Cerrar sesión</span>
+      </button>
     </div>
   </header>
 
@@ -80,7 +93,7 @@
       <h1>PyVenture</h1>
       <p class="muted" data-i18n="menu.subtitle">Curso interactivo de Python. Ejecuta código real, resuelve retos, sube de nivel.</p>
       <div class="menu-cta">
-        <button id="menuContinue" class="primary big">▶ <span data-i18n="menu.continue">Continuar donde lo dejé</span></button>
+        <button id="menuContinue" class="primary big"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 1v14l11-7Z"/></svg> <span data-i18n="menu.continue">Continuar donde lo dejé</span></button>
         <button id="menuStart" class="ghost big" data-i18n="menu.start_over">Empezar desde el principio</button>
       </div>
       <div class="journey-progress"><span id="menuProgress"></span><div class="progress-track"><span id="menuProgressFill"></span></div></div>
@@ -98,12 +111,17 @@
       <span class="scene-caption">PY / 01</span>
     </div>
   </div>
-  <div class="journey-heading">
-    <div><div class="eyebrow-label" data-i18n="journey.modules_label">CONTENIDO DEL CURSO</div>
-    <h2 data-i18n="journey.modules">Tu ruta por módulos</h2></div>
-    <p class="muted" data-i18n="journey.expand">Abre un módulo para explorar sus lecciones.</p>
-  </div>
-  <div id="modulesGrid" class="modules-grid"></div>
+  <button id="showModules" aria-haspopup="dialog"><span data-i18n="journey.modules">Tu ruta por módulos</span> <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+  <dialog id="modulesDialog" aria-labelledby="modulesTitle">
+    <div class="journey-heading">
+      <div>
+        <h2 id="modulesTitle" data-i18n="journey.modules">Tu ruta por módulos</h2>
+        <p class="muted" data-i18n="journey.expand">Abre un módulo para explorar sus lecciones.</p>
+      </div>
+      <form method="dialog"><button autofocus data-i18n-title="ui.close">×</button></form>
+    </div>
+    <div id="modulesGrid" class="modules-grid"></div>
+  </dialog>
   <footer class="course-footer">
     <a href="legal/acuerdo.html" data-i18n="legal.agreement">Acuerdo</a>
     <a href="legal/terminos.html" data-i18n="legal.terms">Términos</a>
