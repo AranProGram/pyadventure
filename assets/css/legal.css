@@ -1,0 +1,103 @@
+/* Superficies compartidas por las páginas informativas y el curso. */
+.legal-body { min-height: 100vh; }
+.legal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px max(5%, calc((100% - 1040px) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.legal-brand {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.05em;
+  color: var(--text);
+}
+.legal-controls, .legal-nav, .course-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.legal-main {
+  width: min(800px, calc(100% - 32px));
+  margin: 28px auto;
+  padding: clamp(20px, 4vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.legal-nav {
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.legal-nav a, .back-course, .course-footer a {
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+.legal-nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.legal-main h1 {
+  font-size: clamp(30px, 5vw, 48px);
+  letter-spacing: -.05em;
+  color: var(--text);
+}
+.legal-main h2 {
+  margin: 24px 0 6px;
+  color: var(--accent);
+  font-size: 19px;
+}
+.legal-main p { line-height: 1.7; margin: 8px 0; }
+.legal-main [hidden] { display: none !important; }
+.back-course { display: inline-block; margin: 22px 0 0 -10px; }
+.contact-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  margin: 18px 0;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.contact-link { width: fit-content; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 9px; }
+.course-footer {
+  justify-content: center;
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  margin-top: auto;
+}
+.work-history {
+  padding: 14px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.work-history summary, .history-entry summary { cursor: pointer; font-weight: 650; }
+.history-entry {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px;
+  margin-top: 8px;
+  background: var(--panel2);
+}
+.history-entry pre {
+  padding: 9px;
+  overflow: auto;
+  max-height: 230px;
+  background: var(--bg);
+  border-radius: 7px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.history-entry p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.module-card.locked { opacity: .65; }
+@media (max-width: 480px) {
+  .legal-header { flex-wrap: wrap; }
+  .legal-controls { gap: 6px; }
+}
