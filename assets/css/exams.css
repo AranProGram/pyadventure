@@ -46,3 +46,22 @@
 #examDialog progress::-webkit-progress-bar { background:var(--panel2); }
 #examDialog progress::-webkit-progress-value { background:var(--violet); }
 #examDialog progress::-moz-progress-bar { background:var(--violet); }
+#screen-lesson #hintInline:not([style*="none"]) {
+  display:block!important; font-size:15px; line-height:1.55; color:var(--text); background:var(--panel2);
+  padding:14px; border:1px solid var(--line); border-left:4px solid var(--accent); margin:14px 0;
+}
+#runNotice { color:var(--text); padding:10px 16px; background:var(--panel2); line-height:1.5; }
+#examCode {
+  display:block; width:100%; min-height:170px; resize:vertical; margin:14px 0; padding:14px;
+  color:var(--text); background:var(--panel2); border:1px solid var(--muted);
+  border-radius:12px; font:16px/1.5 ui-monospace,monospace; tab-size:4;
+}
+#examDialog legend { max-width:100%; overflow-wrap:anywhere; }
+.profile-danger { display:flex; flex-wrap:wrap; gap:12px; margin:24px 0; border-top:1px solid var(--line); padding-top:18px; }
+#confirmProfile { max-width:min(92vw,480px); margin:auto; padding:24px; color:var(--text); background:var(--panel); border:1px solid var(--line); border-radius:16px; overflow-wrap:anywhere; line-height:1.6; }
+#confirmProfile::backdrop { background:#080921b8; }
+.profile-danger button { min-height:44px; }
+.profile-danger button:not(#cancelDanger),#dangerError { color:#ffaca7; border-color:currentColor; }
+[data-theme=light] .profile-danger button:not(#cancelDanger),[data-theme=light] #dangerError { color:#a2202a; }
+#confirmProfile .profile-danger #acceptDanger { background:#ad2230; color:white; }
+#examPending { flex-basis:100%; font-size:14px; line-height:1.5; color:var(--text); }

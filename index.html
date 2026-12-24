@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="assets/css/experience.css?v=profiles1">
 <link rel="stylesheet" href="assets/css/legal.css">
 <link rel="stylesheet" href="assets/css/studio.css?v=brief2">
-<link rel="stylesheet" href="assets/css/exams.css?v=1">
+<link rel="stylesheet" href="assets/css/exams.css?v=required1">
 </head>
 <body>
 
@@ -193,6 +193,19 @@
         </div>
       </div>
     </form>
+    <div class="profile-danger">
+      <button id="resetProgress" data-i18n="profile.reset">Borrar progreso</button>
+      <button id="deleteProfile" data-i18n="profile.delete">Borrar perfil</button>
+    </div>
+    <dialog id="confirmProfile" aria-labelledby="dangerTitle">
+      <h2 id="dangerTitle"></h2>
+      <p id="dangerText"></p>
+      <p id="dangerError" role="alert"></p>
+      <div class="profile-danger">
+        <button id="cancelDanger" data-i18n="profile.cancel" autofocus>Cancelar</button>
+        <button id="acceptDanger"></button>
+      </div>
+    </dialog>
   </div>
 </section>
 
@@ -235,7 +248,7 @@
         <div class="lesson-brief"><div class="eyebrow-label" data-i18n="journey.idea">IDEA CLAVE</div><p id="lessonNote"></p></div>
         <div id="theory" class="theory"></div>
         <div class="practice"><div id="exerciseBox" class="exercise-box"></div><div class="hint-inline" id="hintInline" style="display:none"></div><div class="help-tools"><button id="hintBtn" class="ghost"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM10 21h4"/></svg> <span data-i18n="lesson.hint">Pista</span></button>
-          <button id="solBtn" class="ghost"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12-4 22 12 12 28 2 12M12 9a3 3 0 1 0 .01 0"/></svg> <span data-i18n="lesson.solution">Ver solución</span></button></div></div>
+          </div></div>
 
       </div>
 
@@ -249,9 +262,10 @@
           <label for="stdin" data-i18n="lesson.input_values">Valores para input() (uno por línea)</label>
           <textarea id="stdin" rows="2" spellcheck="false" placeholder="Ejemplo: 18" data-i18n-placeholder="lesson.input_example"></textarea>
         </div>
+        <small id="runNotice" data-i18n="lesson.beforeCheck"></small>
         <div class="editor-bar">
           <button id="runBtn" class="primary"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></svg> <span data-i18n="lesson.run">Ejecutar</span></button>
-          <button id="checkBtn"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M8 12l3 3 5-6"/></svg> <span data-i18n="lesson.check">Comprobar</span></button>
+          <button id="checkBtn" disabled aria-describedby="runNotice"><svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M8 12l3 3 5-6"/></svg> <span data-i18n="lesson.check">Comprobar</span></button>
 
           <span class="spacer"></span>
           <span class="pill">Ctrl / ⌘ ↵</span>
@@ -266,6 +280,7 @@
         </details>
       </div>
       <div class="lesson-navigation">
+          <div id="examPending" hidden></div>
           <button id="prevLesson" class="ghost" data-i18n="journey.previous">← Anterior</button>
           <button id="lessonExam" hidden></button>
           <button id="nextLesson" class="ghost">Siguiente →</button>
@@ -291,16 +306,17 @@
 <div id="toast" class="toast"></div>
 
 <!-- ============= SCRIPTS ============= -->
-<script src="assets/i18n.js?v=profiles1"></script>
+<script src="assets/i18n.js?v=required1"></script>
 <script src="assets/avatars.js?v=2"></script>
-<script src="assets/lessons.js?v=exams1"></script>
+<script src="assets/lessons.js?v=required1"></script>
 <script src="assets/lesson-notes.js"></script>
 <script src="assets/lesson-english.js"></script>
 <script src="assets/cloud-config.js?v=email2"></script>
 <dialog id="examDialog" aria-labelledby="examTitle"></dialog>
 <script src="assets/exam-bank.js?v=1"></script>
-<script src="assets/exams.js?v=1"></script>
-<script src="assets/cloud.js?v=exams1"></script>
-<script src="assets/app.js?v=exams1"></script>
+<script src="assets/assessment.js?v=required1"></script>
+<script src="assets/exams.js?v=required1"></script>
+<script src="assets/cloud.js?v=required1"></script>
+<script src="assets/app.js?v=required1"></script>
 </body>
 </html>

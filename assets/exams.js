@@ -16,7 +16,17 @@ window.PVExam = (() => {
     const questions = [];
     lessons.forEach((lesson,i)=>{
       const rows = window.EXAM_BANK[lesson.id];
-      const topics = final ? [(i+model)%rows.length] : rows.map((_,j)=>j);
+      const task = window.PVTasks[lesson.id];
+      if (!final || (i+model)%3===0) {
+        questions.push({
+          topic:en ? lesson.titleEn : lesson.title, theory:true,
+          prompt:task.theory[en?1:0], sample:t("Teoría","Theory"),
+          correct:task.options[0], options:shuffle(task.options),
+          explanation:task.hint[en?1:0]
+        });
+        if (final) return;
+      }
+      const topics = [(i+model)%rows.length];
       for (const j of topics) {
         const [es,eng,variants] = rows[j];
         const example = variants[model];
@@ -35,7 +45,54 @@ window.PVExam = (() => {
         });
       }
     });
-    return shuffle(questions);
+    const task = window.PVTasks[id];
+    const x = task.target[model];
+    const data = task.tests(x);
+    const cases = (Array.isArray(data) ? data : [[[],data]]).map(([input,out])=>[input,String(out)]);
+    return [...shuffle(questions), {
+      coding:true, topic:t("Programación escrita","Written programming"),
+      prompt:task.write[en?1:0].replaceAll("@",x),
+      sample:(cases[0][0].length ? t("Entrada → ","Input → ")+cases[0][0].join(" → ")+"\n" : "")+
+        t("Salida esperada\n","Expected output\n")+cases[0][1],
+      cases,required:task.required
+    }];
+  }
+
+  // Check real output and the requested Python constructs, ignoring comments.
+  async function grade(q,code,en){
+    const t = (es,english) => en ? english : es;
+    for (const [inputs,expected] of q.cases) {
+      const check = `import ast
+from collections import Counter
+tree = ast.parse(${JSON.stringify(code)})
+features = Counter()
+for node in ast.walk(tree):
+    features[type(node).__name__] += 1
+    if isinstance(node, ast.Name):
+        features[node.id] += 1
+    if isinstance(node, ast.Attribute):
+        features[node.attr] += 1
+missing = Counter(${JSON.stringify(q.required.split(" "))}) - features
+if not any(isinstance(node, ast.Call) for node in ast.walk(tree)):
+    _print("FAIL:empty")
+elif _OUT.getvalue().strip() != ${JSON.stringify(expected)}:
+    _print("FAIL:output")
+elif missing:
+    _print("FAIL:structure")
+else:
+    _print("OK")`;
+      const r = await window.PyRunner.runCheck("",check,inputs,code);
+      if (!r.ok) {
+        if (r.detail==="FAIL:empty") return {retry:true, message:t("Escribe un programa que muestre el resultado.","Write a program that displays the result.")};
+        if (r.detail?.includes("error_usuario")) return {retry:true, message:r.detail.replace("FAIL:error_usuario ","")};
+        if (r.detail?.includes("FAIL:check")) throw Error("check");
+        return {ok:false, message:r.detail==="FAIL:structure" ?
+          t("La salida coincide. Revisa las instrucciones y estructuras pedidas.","The output matches. Check the requested constructs.") :
+          (inputs.length ? t("Entrada → ","Input → ")+inputs.join(" → ")+"\n" : "") +
+          t("Salida esperada → ","Expected output → ")+expected};
+      }
+    }
+    return {ok:true,message:t("Tu programa supera las pruebas.","Your program passes the tests.")};
   }
 
   function start({id, suffix, en, finish, advance, nextLabel}) {
@@ -47,6 +104,9 @@ window.PVExam = (() => {
     const list = build(id,model,en);
     const answers = [];
     let index = 0;
+    let verdict;
+    const attempt = {};
+    dialog.attempt = attempt;
     const final = id==="final";
     const title = final ? t("Examen final","Final exam") : t("Examen de lección","Lesson exam");
     const version = t("Modelo ","Model ")+"ABC"[model];
@@ -91,7 +151,41 @@ window.PVExam = (() => {
       const next = button(last ? t("Entregar examen","Submit exam") : t("Siguiente →","Next →"),
         ()=>{ if(last) result(); else {index++;show();} },"exam-primary");
       next.disabled = answers[index]===undefined;
-      q.options.forEach((option,i)=>{
+      if (q.coding) {
+        const editor = el("textarea");
+        editor.id = "examCode";
+        editor.spellcheck = false;
+        editor.autocapitalize = "off";
+        editor.setAttribute("aria-label",t("Tu programa en Python","Your Python program"));
+        editor.placeholder = t("# Escribe aquí tu programa","# Write your program here");
+        editor.value = answers[index] || "";
+        const status = el("pre");
+        status.setAttribute("role","status");
+        const run = button(t("Ejecutar pruebas","Run tests"),async()=>{
+          const code = editor.value;
+          run.disabled = back.disabled = editor.readOnly = next.disabled = true;
+          status.textContent = t("Ejecutando…","Running…");
+          try {
+            const checked = await grade(q,code,en);
+            if (dialog.attempt!==attempt || !dialog.open) return;
+            verdict = checked;
+            status.textContent = checked.message;
+            next.disabled = !!checked.retry;
+          } catch {
+            status.textContent = t("No se pudo ejecutar Python. Vuelve a intentarlo.","Could not run Python. Try again.");
+          } finally {
+            run.disabled = back.disabled = editor.readOnly = false;
+          }
+        });
+        function edited(){
+          run.disabled = !editor.value.split(/\r?\n/).some(line=>/^[^#\s]/.test(line.trim()));
+          next.disabled = !verdict || !!verdict.retry;
+          status.textContent = verdict?.message || t("Ejecuta las pruebas antes de entregar. Usa input() sin mensajes y reproduce exactamente la salida.", "Run the tests before submitting. Use input() without prompts and match the output exactly.");
+        }
+        editor.oninput = ()=>{answers[index]=editor.value; verdict=null; edited();};
+        edited();
+        group.append(editor,run,status);
+      } else q.options.forEach((option,i)=>{
         const label = el("label");
         const radio = el("input");
         radio.type = "radio";
@@ -105,7 +199,8 @@ window.PVExam = (() => {
       dialog.append(el("div",q.topic,"exam-topic"),el("pre",q.sample),group,actions);
     }
     function result(){
-      const score = list.filter((q,i)=>answers[i]===q.correct).length;
+      if (!verdict || verdict.retry || dialog.attempt!==attempt) return;
+      const score = list.filter((q,i)=>q.coding ? verdict.ok : answers[i]===q.correct).length;
       const best = finish(score);
       header(t("Resultados","Results"),list.length);
       dialog.append(el("h3",score+" / "+list.length+" · "+Math.round(score*100/list.length)+"%","exam-score"),
@@ -115,16 +210,17 @@ window.PVExam = (() => {
         button(nextLabel,()=>{dialog.close();advance();},"exam-primary"));
       dialog.append(actions,el("h3",t("Revisa tus respuestas","Review your answers")));
       list.forEach((q,i)=>{
-        const ok = answers[i]===q.correct;
+        const ok = q.coding ? verdict.ok : answers[i]===q.correct;
         const row = el("details");
         row.open = !ok;
         row.append(el("summary",(ok ? "✓ " : "✗ ")+(i+1)+". "+q.topic),el("p",q.prompt),el("pre",q.sample));
         if (!ok) row.append(el("strong",t("Tu respuesta","Your answer")),el("pre",answers[i]));
-        row.append(el("strong",t("Respuesta correcta","Correct answer")),el("pre",q.correct),el("p",q.explanation));
+        if (q.coding) row.append(el("pre",verdict.message));
+        else row.append(el("strong",t("Respuesta correcta","Correct answer")),el("pre",q.correct),el("p",q.explanation));
         dialog.append(row);
       });
     }
     show();
   }
-  return {start,build};
+  return {start,build,grade};
 })();

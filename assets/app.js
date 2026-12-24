@@ -243,6 +243,33 @@
     showScreen("screen-profile");
     $("profileTitle").focus();
   }
+  function confirmProfile(remove){
+    const dialog = $("confirmProfile");
+    const accept = $("acceptDanger");
+    const cancel = $("cancelDanger");
+    const label = window.t(remove ? "profile.delete" : "profile.reset");
+    $("dangerTitle").textContent = label+" · "+state.user.name;
+    $("dangerText").textContent = (remove ?
+      tr("Se eliminará este perfil y todo su progreso.", "This profile and all its progress will be deleted.") :
+      tr("Conservarás el nombre y el avatar. Se borrarán las lecciones completadas, los XP, los exámenes y los días de práctica.", "You will keep the name and avatar. Completed lessons, XP, exams and practice days will be cleared.")) +
+      tr(" También se borrarán los borradores y el historial de este perfil en este navegador. La cuenta y los demás perfiles se conservan. No se puede deshacer.",
+         " This profile’s drafts and history in this browser will also be cleared. Your account and other profiles will remain. This cannot be undone.");
+    $("dangerError").textContent = "";
+    accept.textContent = label;
+    cancel.onclick = ()=>dialog.close();
+    dialog.oncancel = e=>{if(accept.disabled) e.preventDefault();};
+    accept.onclick = async ()=>{
+      accept.disabled = cancel.disabled = true;
+      try { await account.clearProfile(remove); }
+      catch {
+        $("dangerError").textContent = tr("No se pudo confirmar el cambio. Recarga la página y comprueba el perfil.","Could not confirm the change. Reload and check your profile.");
+        accept.disabled = cancel.disabled = false;
+      }
+    };
+    dialog.showModal();
+  }
+  $("resetProgress").onclick = ()=>confirmProfile(false);
+  $("deleteProfile").onclick = ()=>confirmProfile(true);
   $("profileName").oninput = () => {
     $("profileError").textContent = "";
     $("profileDisplay").textContent = $("profileName").value.trim() || state.user.name;
@@ -294,16 +321,26 @@
     $("menuXp").textContent = allXP;
     $("menuLevel").textContent = 1 + Math.floor(allXP / 100);
     renderModulesGrid();
-    const ready = !pickNextLesson();
+    const pending = pickNextLesson();
+    const ready = !pending;
     $("finalExam").disabled = !ready;
     $("finalExam").textContent = ready ? examLabel("final") :
-      tr("Examen final · Completa las 33 actividades", "Final exam · Complete all 33 activities");
-    $("menuContinue").querySelector("span").textContent = ready ? tr("Examen final","Final exam") : window.t("menu.continue");
+      tr("Examen final · Completa las actividades y sus exámenes", "Final exam · Complete all activities and their exams");
+    $("menuContinue").querySelector("span").textContent = ready ? tr("Examen final","Final exam") : needsExam(pending) ? tr("Examen pendiente","Pending exam") : window.t("menu.continue");
   }
   function tr(es, en){ return state.settings.lang === "en" ? en : es; }
+  function needsExam(lesson){
+    return !!state.progress[lesson.id]?.done && state.progress._exams?.[lesson.id] == null;
+  }
   function isUnlocked(id){
-    const index = window.LESSONS.findIndex(L => L.id === id);
-    return index >= 0 && (state.progress[id]?.done || window.LESSONS.slice(0, index).every(L => state.progress[L.id]?.done));
+    const index = window.LESSONS.findIndex(l=>l.id===id);
+    return index>=0 && window.LESSONS.slice(0,index).every(l=>
+      state.progress[l.id]?.done && (l.moduleId===window.LESSONS[index].moduleId || !needsExam(l)));
+  }
+  function pendingAtBoundary(index){
+    const lesson = window.LESSONS[index];
+    if (lesson.moduleId===window.LESSONS[index+1]?.moduleId) return null;
+    return window.LESSONS.find(l=>l.moduleId===lesson.moduleId && needsExam(l));
   }
   function renderModulesGrid(){
     const grid = $("modulesGrid");
@@ -350,7 +387,7 @@
           name.textContent = lang === "en" ? L.titleEn : L.title;
           const arrow = document.createElement("span");
           arrow.className = "lesson-arrow";
-          arrow.textContent = state.progress[L.id]?.done ? tr("Repasar ↗", "Review ↗") : "↗";
+          arrow.textContent = needsExam(L) ? tr("Examen pendiente", "Pending exam") : state.progress[L.id]?.done ? tr("Repasar ↗", "Review ↗") : "↗";
           button.append(marker, name, arrow);
           button.addEventListener("click", () => openLesson(L.id));
           list.append(button);
@@ -364,15 +401,28 @@
   function examLabel(id){
     const final = id === "final";
     const title = final ? tr("Examen final","Final exam") : tr("Examen de lección","Lesson exam");
-    const best = state.progress._exams?.[id];
-    return title + " · " + (best == null ? (final ? window.LESSONS.length : 3) + tr(" preguntas"," questions") :
-      tr("Mejor ","Best ") + best + "/" + (final ? window.LESSONS.length : 3));
+    const best = state.progress._exams?.[final ? "finalWritten" : id];
+    const previous = state.progress._exams?.final;
+    if (final && best==null && previous!=null) return title + tr(" · Nota anterior "," · Previous score ") + previous + "/" + window.LESSONS.length;
+    return title + " · " + (best == null ? (final ? window.LESSONS.length+1 : 3) + tr(" preguntas"," questions") :
+      tr("Mejor ","Best ") + best + "/" + (final ? window.LESSONS.length+1 : 3));
   }
   function examButtons(index){
     const id = window.LESSONS[index].id;
     const next = window.LESSONS[index+1];
     $("lessonExam").hidden = !state.progress[id]?.done;
     $("lessonExam").textContent = examLabel(id);
+    const pending = pendingAtBoundary(index);
+    $("examPending").hidden = !state.progress[id]?.done || (!pending && !needsExam(window.LESSONS[index]));
+    $("examPending").textContent = pending ?
+      tr("Antes de avanzar, entrega el examen de «"+pending.title+"».","Before moving on, submit the exam for “"+pending.titleEn+"”.") :
+      tr("Entrega este examen antes de terminar el módulo.","Submit this exam before leaving the module.");
+    $("nextLesson").hidden = pending?.id === id;
+    if (pending) {
+      $("nextLesson").textContent = tr("Ir al pendiente →","Go to pending exam →");
+      $("nextLesson").disabled = false;
+      return;
+    }
     $("nextLesson").disabled = next ? !isUnlocked(next.id) : !!pickNextLesson();
     $("nextLesson").textContent = next ? window.t("journey.next") : tr("Examen final →","Final exam →");
   }
@@ -382,25 +432,30 @@
     $("modulesDialog").close();
     const index = window.LESSONS.findIndex(l=>l.id===id);
     const next = window.LESSONS[index+1];
+    const pending = final ? null : window.LESSONS.find(l=>l.id!==id &&
+      l.moduleId===window.LESSONS[index].moduleId && needsExam(l));
+    const atEnd = !final && next?.moduleId!==window.LESSONS[index].moduleId;
     window.PVExam.start({
       id, suffix:state.user.suffix, en:state.settings.lang==="en",
       finish(score){
         state.progress = loadJSON(STORE.prog) || state.progress;
         const best = state.progress._exams ||= {};
-        best[id] = Math.max(best[id] ?? 0,score);
+        const scoreKey = final ? "finalWritten" : id;
+        best[scoreKey] = Math.max(best[scoreKey] ?? 0,score);
         saveJSON(STORE.prog,state.progress);
         const days = new Set(loadJSON(STORE.days) || []);
         days.add(localDay(Date.now()));
         saveJSON(STORE.days,[...days]);
         account.queue();
-        if (!final) examButtons(index);
+        if (!final) { examButtons(index); renderSidebar(); }
         else renderMenu();
-        return best[id];
+        return best[scoreKey];
       },
-      nextLabel:final ? tr("Volver al menú","Back to menu") : next ?
+      nextLabel:final ? tr("Volver al menú","Back to menu") : atEnd && pending ? tr("Examen pendiente","Pending exam") : next ?
         tr("Siguiente lección","Next lesson") : tr("Examen final","Final exam"),
       advance(){
         if (final) onMenu();
+        else if (atEnd && pending) { openLesson(pending.id); takeExam(pending.id); }
         else if (next) openLesson(next.id);
         else takeExam("final");
       }
@@ -415,7 +470,7 @@
 
   $("menuContinue").addEventListener("click", ()=>{
     const next = pickNextLesson();
-    if (next) openLesson(next.id);
+    if (next) { openLesson(next.id); if (needsExam(next)) takeExam(next.id); }
     else takeExam("final");
   });
   $("menuStart").addEventListener("click", ()=> openLesson(window.LESSONS[0].id));
@@ -456,8 +511,9 @@
   }
 
   function pickNextLesson(){
-    for (const L of window.LESSONS){
-      if (!state.progress[L.id]?.done) return L;
+    for (const mod of window.MODULES){
+      const outstanding = mod.lessons.find(l=>!state.progress[l.id]?.done) || mod.lessons.find(needsExam);
+      if (outstanding) return outstanding;
     }
     return null;
   }
@@ -524,7 +580,8 @@
         if (L.id === state.currentLessonId) button.setAttribute("aria-current", "step");
         const marker = document.createElement("span");
         marker.className = "num";
-        marker.textContent = state.progress[L.id]?.done ? "✓" : "·";
+        marker.textContent = needsExam(L) ? "!" : state.progress[L.id]?.done ? "✓" : "·";
+        if(needsExam(L)) button.title = tr("Examen pendiente","Pending exam");
         const title = document.createElement("span");
         title.className = "title";
         title.textContent = lang === "en" ? L.titleEn : L.title;
@@ -548,6 +605,7 @@
   }
 
   function renderLesson(id){
+    invalidateRun();
     state.currentLessonId = id;
     const L = window.LESSONS.find(x=>x.id===id);
     if (!L) return;
@@ -645,6 +703,7 @@
       restore.addEventListener("click", () => {
         if (state.busy || !confirm(tr("¿Cargar esta copia en el editor?", "Load this copy into the editor?"))) return;
         recordWork(id, "draft", $("code").value, $("stdin").value, "");
+        invalidateRun();
         $("code").value = entry.code || "";
         $("stdin").value = entry.stdin || "";
         updateInputBox();
@@ -654,6 +713,16 @@
       item.append(head, code, inputs, result, restore);
       list.append(item);
     });
+  }
+  let lastRun;
+  function canCheck(){
+    return lastRun && lastRun.id===state.currentLessonId && lastRun.code===$("code").value && lastRun.stdin===$("stdin").value;
+  }
+  function invalidateRun(){
+    lastRun = null;
+    $("checkBtn").disabled = true;
+    $("runNotice").hidden = false;
+    $("checkBar").style.display = "none";
   }
   async function runAction(action){
     if (state.busy) return;
@@ -668,7 +737,9 @@
       toast(tr("No se pudo completar la ejecución.", "Could not complete the run."));
     } finally {
       state.busy = false;
-      $("runBtn").disabled = $("checkBtn").disabled = false;
+      $("runBtn").disabled = false;
+      $("checkBtn").disabled = !canCheck();
+      $("runNotice").hidden = !!canCheck();
       $("code").readOnly = $("stdin").readOnly = false;
       if (id) renderHistory(id);
       if (pendingPreferences) syncPreferences();
@@ -677,6 +748,7 @@
 
   /* Run user code — the previously-broken button */
   async function onRun(){
+    invalidateRun();
     const code = $("code").value;
     if (!code.trim()) { toast(state.settings.lang==="en"?"Type some code first.":"Escribe algo de código antes de ejecutar."); return; }
     $("output").className = "out";
@@ -688,9 +760,11 @@
     $("output").className = "out " + (r.error ? "err" : "ok");
     const banner = r.error ? `❌ ${r.error}` : "✅ OK";
     $("output").textContent = `${banner}\n${r.output}`.trim();
+    if (r.ok && !r.error && code.split(/\r?\n/).some(line=>/^[^#\s]/.test(line.trim()))) lastRun = {id:state.currentLessonId,code,stdin:$("stdin").value};
     recordWork(state.currentLessonId, "run", code, $("stdin").value, banner + "\n" + (r.output || ""));
   }
   async function onCheck(){
+    if (!canCheck()) return;
     const code = $("code").value;
     const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
     if (!L) return;
@@ -758,19 +832,13 @@
   function onHint(){
     const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
     if (!L) return;
-    const hint = state.settings.lang === "en" ? (L.hintEn || L.hint) : L.hint;
-    $("hintInline").style.display = "inline-block";
-    $("hintInline").textContent = hint;
-    toast(window.t("toast.hint",{hint}));
-  }
-  function onSolution(){
-    if (!confirm(window.t("confirm.solution"))) return;
-    const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
-    if (!L) return;
-    $("code").value = L.solution;
-    toast(window.t("toast.solution"));
+    $("hintInline").style.display = "block";
+    $("hintInline").textContent = window.PVTasks[L.id].hint[state.settings.lang==="en" ? 1 : 0];
+    $("hintInline").scrollIntoView({block:"nearest"});
   }
   function onReset(){
+    if (state.busy) return;
+    invalidateRun();
     const L = window.LESSONS.find(x=>x.id===state.currentLessonId);
     if (!L) return;
     $("code").value = (state.settings.lang === "en" ? L.starterEn : L.starter) || L.starter || "";
@@ -813,7 +881,10 @@
   };
   $("nextLesson").onclick = () => {
     const index = window.LESSONS.findIndex(L => L.id === state.currentLessonId);
-    if (index >= 0 && index < window.LESSONS.length - 1) goLesson(window.LESSONS[index + 1].id);
+    if (state.busy || index<0) return;
+    const pending = pendingAtBoundary(index);
+    if (pending) { openLesson(pending.id); takeExam(pending.id); return; }
+    if (index < window.LESSONS.length - 1) goLesson(window.LESSONS[index + 1].id);
     else if (index === window.LESSONS.length-1) takeExam("final");
   };
   $("btnToggleLessons").addEventListener("click", ()=>{
@@ -826,7 +897,7 @@
   $("runBtn").onclick   = () => runAction(onRun);
   $("checkBtn").onclick = () => runAction(onCheck);
   $("hintBtn").onclick  = onHint;
-  $("solBtn").onclick   = onSolution;
+
   $("resetBtn").onclick = onReset;
   $("btnMenu") && ($("btnMenu").onclick  = toggleSidebar);
   $("btnMenu2").onclick = () => onMenu();
@@ -838,7 +909,10 @@
   });
   $("code").addEventListener("input", ()=>{ updateInputBox(); saveCurrentDraft(); });
   $("stdin").addEventListener("input", saveCurrentDraft);
+  for(const key of ["stdin","code"]) $(key).addEventListener("input",invalidateRun);
   function insertTab(){
+    if (state.busy) return;
+    invalidateRun();
     const ta = $("code"), s = ta.selectionStart, en = ta.selectionEnd;
     ta.value = ta.value.slice(0,s) + "    " + ta.value.slice(en);
     ta.selectionStart = ta.selectionEnd = s + 4;

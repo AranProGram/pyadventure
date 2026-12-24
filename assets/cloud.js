@@ -44,6 +44,31 @@
     try { await client?.auth.signOut({scope:"local"}); }
     finally { localStorage.removeItem(key); switchProfile(); }
   }
+  function forgetProfile(id){
+    const suffix = profileSuffix(id);
+    for (const prefix of ["pv_progress","pv_practice_days","pv_drafts","pv_work_history"]) {
+      localStorage.removeItem(prefix+suffix);
+    }
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith("pv_exam_model"+suffix+"/")) localStorage.removeItem(k);
+    }
+  }
+  async function clearProfile(remove){
+    const id = activeProfile;
+    if (!uid || !id) throw Error("Missing session");
+    if (request) await request;
+    // Rotate the ID atomically on reset. An older client can no longer merge
+    // its cached answers, XP or practice days into the reset profile.
+    const table = client.from("pyventure_progress");
+    const op = remove ? table.delete() : table.update({
+      profile_id:crypto.randomUUID(), completed:{}, practice:{}
+    });
+    const {data,error} = await op.eq("user_id",uid).eq("profile_id",id).select("profile_id").single();
+    if (error || !data) throw error || Error("Missing profile");
+    activeProfile = null;
+    forgetProfile(id);
+    switchProfile();
+  }
   async function sync(profile){
     if (!uid || !activeProfile) throw Error("Missing profile");
     const id = uid;
@@ -60,6 +85,7 @@
     // result even when a stale device syncs later. Never send answers or code.
     const exams = new Map(window.LESSONS.map(l=>[l.id,3]));
     exams.set("final",window.LESSONS.length);
+    exams.set("finalWritten",window.LESSONS.length+1);
     for (const [exam,max] of exams) {
       const best = progress._exams?.[exam];
       if (Number.isInteger(best) && best>=0 && best<=max) completed["exam/"+exam+"/"+best] = true;
@@ -67,6 +93,10 @@
     const args = {p_profile:profileId, p_completed:completed, p_practice:Object.fromEntries((read(daysKey)||[]).map(d=>[d,true]))};
     if (profile) Object.assign(args,{p_name:profile.name,p_avatar:profile.avatar});
     const {data,error} = await client.rpc("pyventure_profile_sync",args).single();
+    if (error?.code === "P0002" && uid===id && activeProfile===profileId) {
+      forgetProfile(profileId);
+      switchProfile();
+    }
     if (error || data?.user_id !== id || uid !== id || data.profile_id !== profileId || activeProfile !== profileId) throw error || Error("Session changed");
     // Include any work completed while this request was in flight.
     const merged = read(progressKey) || {};
@@ -304,6 +334,7 @@
     view("email");
     // Only the account persists. New tabs can choose different profiles.
     window.addEventListener("storage", event => {
+      if (activeProfile && event.key === "pv_progress"+profileSuffix(activeProfile) && event.newValue===null) switchProfile();
       if (event.storageArea !== localStorage || (event.key !== key && event.key !== null)) return;
       if (!localStorage.getItem(key) && uid) switchProfile();
       else if (!uid && !busy && localStorage.getItem(key)) location.reload();
@@ -315,7 +346,7 @@
       await resume(data.user,true);
     });
   }
-  window.PVAccount = {start,logout,queue,sync,switchProfile};
+  window.PVAccount = {start,logout,queue,sync,switchProfile,clearProfile};
 })();
 
 if (window.PVAccount) {
@@ -328,19 +359,24 @@ if (window.PVAccount) {
         worker.onmessage = ({data:{id,value,error}})=>{
           const job = calls.get(id);
           if (!job) return;
+          clearTimeout(job.timer);
           calls.delete(id);
           if (error) job.reject(new Error(error));
           else job.resolve(value);
         };
         worker.onerror = ()=>{
-          for (const job of calls.values()) job.reject(new Error("Python unavailable"));
+          for (const job of calls.values()) { clearTimeout(job.timer); job.reject(new Error("Python unavailable")); }
           calls.clear();
           worker.terminate();
           worker = null;
         };
       }
       const id = ++sequence;
-      calls.set(id,{resolve,reject});
+      // Stop an infinite loop without leaving the editor or the exam locked.
+      const timer = setTimeout(()=>{
+        if (calls.has(id)) worker.onerror();
+      },60000);
+      calls.set(id,{resolve,reject,timer});
       worker.postMessage({id,method,args});
     });
   }
