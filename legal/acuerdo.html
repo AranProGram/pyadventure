@@ -1,42 +1,57 @@
-<!DOCTYPE html>
-<html lang="es" data-theme="dark"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Acuerdo de Usuario · PyVenture</title>
-<link rel="stylesheet" href="../assets/css/styles.css">
-<style>main{max-width:780px;margin:40px auto;padding:20px 28px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
-h1{color:var(--accent)}h2{color:var(--accent2);margin-top:24px}a{color:var(--accent)}
-.lang-switch{float:right}</style>
-</head><body>
-<main>
-<p class="lang-switch"><a href="?lang=en">EN</a> · <a href="?lang=es">ES</a></p>
-<h1>Acuerdo de Usuario</h1>
-<p class="muted">Última actualización: enero · 2026</p>
-
-<h2>1. Aceptación</h2>
-<p>Al usar <b>PyVenture</b> aceptas estas condiciones. Si no estás de acuerdo, no uses el servicio.</p>
-
-<h2>2. Qué es PyVenture</h2>
-<p>PyVenture es una aplicación educativa <b>gratuita y sin registro</b> que ejecuta Python directamente en tu navegador mediante Pyodide. No usamos servidor propio: el progreso se guarda <code>localStorage</code> en tu propio dispositivo.</p>
-
-<h2>3. Uso aceptable</h2>
-<ul>
-  <li>Está pensado para uso educativo y personal.</li>
-  <li>No lo uses para atacar, probar o sobrecargar servicios de terceros.</li>
-  <li>No intentes extraer, descompilar o distribuir el código con fines comerciales.</li>
-</ul>
-
-<h2>4. Propiedad intelectual</h2>
-<p>El código, el diseño, las lecciones y los textos son propiedad del autor. Se permite el uso personal y la copia para autoaprendizaje. Para redistribuir pide permiso.</p>
-
-<h2>5. Limitación de responsabilidad</h2>
-<p>Pyodide y los servicios relacionados los mantienen terceros. PyVenture se ofrece «tal cual», sin garantía de disponibilidad ni de corrección absoluta. El autor no se hace responsable de pérdidas de datos, ya que todo el progreso vive localmente.</p>
-
-<h2>6. Privacidad</h2>
-<p>No recogemos datos personales. El nombre y el avatar que escribas quedan en tu navegador y nunca salen de tu dispositivo. La única información que sale es la que Pyodide descarga desde su CDN al cargar (15 MB la primera vez).</p>
-
-<h2>7. Cambios</h2>
-<p>Podemos actualizar estas condiciones. Si lo hacemos, lo avisaremos aquí.</p>
-
-<p style="margin-top:30px">← <a href="../index.html">Volver a PyVenture</a></p>
-</main>
-</body></html>
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acuerdo de usuario · PyVenture</title>
+  <script src="../assets/preferences.js"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="../assets/css/experience.css">
+  <link rel="stylesheet" href="../assets/css/legal.css">
+  <script src="../assets/legal-portal.js" defer></script>
+</head>
+<body class="legal-body">
+  <header class="legal-header">
+    <a class="legal-brand" href="../index.html">PyVenture</a>
+    <div class="legal-controls">
+      <button id="legalLang" type="button">English</button>
+      <button id="legalTheme" type="button">Tema claro</button>
+    </div>
+  </header>
+  <main class="legal-main">
+    <nav class="legal-nav" aria-label="Información">
+      <a href="acuerdo.html" aria-current="page" data-es="Acuerdo" data-en="Agreement">Acuerdo</a>
+      <a href="terminos.html" data-es="Términos" data-en="Terms">Términos</a>
+      <a href="privacidad.html" data-es="Privacidad" data-en="Privacy">Privacidad</a>
+      <a href="contacto.html" data-es="Contacto" data-en="Contact">Contacto</a>
+    </nav>
+    <section data-language="es">
+      <h1>Acuerdo de usuario</h1>
+      <p class="muted">Guía de uso del entorno educativo.</p>
+      <h2>1. El curso</h2>
+      <p>PyVenture ofrece lecciones y ejercicios de Python que se ejecutan en el navegador. Puedes elegir un perfil local y conservar tus avances en este dispositivo.</p>
+      <h2>2. Tu recorrido</h2>
+      <p>Las lecciones se abren en orden al superar las comprobaciones anteriores. Puedes volver a las completadas y consultar las copias guardadas de tus ejecuciones.</p>
+      <h2>3. Tu código</h2>
+      <p>Escribe ejercicios propios y evita incluir contraseñas u otros datos personales. El editor guarda borradores e historial en el almacenamiento local del navegador.</p>
+      <h2>4. Control de tus datos</h2>
+      <p>La opción «Borrar datos locales» elimina el perfil, el progreso, los borradores y el historial de este navegador. La eliminación puede ser irreversible.</p>
+      <p>Consulta la <a href="privacidad.html">información de privacidad</a> y los <a href="terminos.html">términos</a> para conocer el funcionamiento del servicio.</p>
+    </section>
+    <section data-language="en" hidden>
+      <h1>User agreement</h1>
+      <p class="muted">A guide to using the learning environment.</p>
+      <h2>1. The course</h2>
+      <p>PyVenture offers Python lessons and exercises that run in your browser. You can choose a local profile and keep your progress on this device.</p>
+      <h2>2. Your learning path</h2>
+      <p>Lessons open in order as you pass earlier checks. You can revisit completed lessons and view saved copies of your runs.</p>
+      <h2>3. Your code</h2>
+      <p>Write your own exercises and avoid including passwords or personal data. The editor saves drafts and history in your browser's local storage.</p>
+      <h2>4. Control your data</h2>
+      <p>“Clear local data” removes your profile, progress, drafts and history from this browser. Deletion may be irreversible.</p>
+      <p>Read the <a href="privacidad.html">privacy information</a> and <a href="terminos.html">terms</a> to learn more.</p>
+    </section>
+    <a class="back-course" href="../index.html" data-es="← Volver a PyVenture" data-en="← Back to PyVenture">← Volver a PyVenture</a>
+  </main>
+</body>
+</html>
