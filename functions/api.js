@@ -40,8 +40,9 @@ async function handle(request,db){
     if(!valid(body.challenge) || url.hostname!=="pyadventure.pages.dev") return reply({},403);
     const auth=request.headers.get("Authorization")||"";
     if(!auth.startsWith("Bearer ")) return reply({},403);
-    const actor=await identity(auth.slice(7),body.challenge).catch(()=>null);
-    if(!actor) return reply({},403);
+    const result=await identity(auth.slice(7),body.challenge).catch(()=>null);
+    if(!result?.actor) return reply({error:result?.error||"identity"},403);
+    const actor=result.actor;
     await db.batch([db.prepare("DELETE FROM approvals WHERE expires < ?").bind(Date.now()),
       db.prepare("INSERT OR IGNORE INTO approvals VALUES(?,?,?)").bind(body.challenge,actor,Date.now()+600000)]);
     return reply({ok:true});

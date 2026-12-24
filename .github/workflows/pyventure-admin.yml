@@ -25,5 +25,5 @@ jobs:
           site=https://pyadventure.pages.dev
           token=$(curl -fsS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$site/admin/$REQUEST" | jq -er .value)
           echo "::add-mask::$token"
-          curl -fsS --max-time 25 -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
-            -d "$(jq -cn --arg c "$REQUEST" '{action:"approve",challenge:$c}')" "$site/api" | jq -e .ok
+          curl -sS --max-time 25 -H "Authorization: Bearer $token" -H "Content-Type: application/json" \
+            -d "$(jq -cn --arg c "$REQUEST" '{action:"approve",challenge:$c}')" "$site/api" | jq -e 'if .ok then true else error(.error // "Rejected") end'
