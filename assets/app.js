@@ -294,6 +294,7 @@
     $("modulesDialog").close();
     showScreen("screen-lesson");
     renderLesson(id);
+    $("screen-lesson").querySelector(".main").scrollTop = 0;
     if (updateRoute) setRoute(id);
   }
   function syncRoute(){
@@ -390,6 +391,8 @@
     } else {
       $("exerciseBox").innerHTML = L.exercise || "";
     }
+    const taskTitle = $("exerciseBox").querySelector(".ex-title");
+    if (taskTitle) taskTitle.textContent = taskTitle.textContent.replace(/^🎯\s*/, "");
     const draft = state.drafts[id];
     $("code").value = draft?.code ?? ((lang === "en" ? L.starterEn : L.starter) || L.starter || "");
     $("stdin").value = draft?.stdin || "";
@@ -565,7 +568,7 @@
     if (!L) return;
     const hint = state.settings.lang === "en" ? (L.hintEn || L.hint) : L.hint;
     $("hintInline").style.display = "inline-block";
-    $("hintInline").textContent = "💡 " + hint;
+    $("hintInline").textContent = hint;
     toast(window.t("toast.hint",{hint}));
   }
   function onSolution(){
@@ -665,6 +668,8 @@
   }
   function applyLang(l){
     window.applyI18n(l);
+    if ($("pyStatus").classList.contains("ok")) $("pyStatus").textContent = window.t("pyStatus.ready");
+    else if ($("pyStatus").textContent.startsWith("⏳")) $("pyStatus").textContent = window.t("pyStatus.loading");
     $("langCode").textContent = l.toUpperCase();
     $("btnLang").setAttribute("aria-label", window.t("ui.language") + " · " + l.toUpperCase());
     $("modulesDialog").querySelector("button").setAttribute("aria-label", window.t("ui.close"));
