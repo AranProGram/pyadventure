@@ -6,8 +6,10 @@
 <title>PyVenture · Aprende Python desde cero</title>
 <meta name="description" content="Curso interactivo de Python en el navegador. Ejecuta código real, gana XP y completa retos.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%8D%3C/text%3E%3C/svg%3E">
+<script src="assets/preferences.js"></script>
 <link rel="stylesheet" href="assets/css/styles.css">
 <link rel="stylesheet" href="assets/css/experience.css">
+<link rel="stylesheet" href="assets/css/legal.css">
 </head>
 <body>
 
@@ -20,7 +22,7 @@
 
     <div class="setup-field">
       <label data-i18n="setup.username">¿Cómo te llamas?</label>
-      <input id="setupName" type="text" maxlength="24" placeholder="Tu nombre" autocomplete="off">
+      <input id="setupName" type="text" maxlength="24" placeholder="Tu nombre" data-i18n-placeholder="setup.placeholder" autocomplete="off">
     </div>
 
     <div class="setup-field">
@@ -39,8 +41,8 @@
       <div class="setup-field flex">
         <label data-i18n="setup.theme">Tema</label>
         <select id="setupTheme">
-          <option value="dark">Oscuro</option>
-          <option value="light">Claro</option>
+          <option value="dark" data-i18n="theme.dark">Oscuro</option>
+          <option value="light" data-i18n="theme.light">Claro</option>
         </select>
       </div>
     </div>
@@ -65,8 +67,8 @@
       </div>
     </div>
     <div class="menu-actions">
-      <button id="btnLang" class="ghost" title="Idioma">🌐 ES/EN</button>
-      <button id="btnTheme" class="ghost" title="Tema">🌓</button>
+      <button id="btnLang" class="ghost" title="Idioma" data-i18n-title="ui.language">🌐 ES/EN</button>
+      <button id="btnTheme" class="ghost" title="Tema" data-i18n-title="ui.theme">🌓</button>
       <a href="legal/contacto.html" target="_blank" class="ghost" data-i18n="menu.contact">Contacto</a>
       <button id="btnReset" class="ghost danger" data-i18n="menu.reset">Borrar progreso</button>
     </div>
@@ -102,6 +104,12 @@
     <p class="muted" data-i18n="journey.expand">Abre un módulo para explorar sus lecciones.</p>
   </div>
   <div id="modulesGrid" class="modules-grid"></div>
+  <footer class="course-footer">
+    <a href="legal/acuerdo.html" data-i18n="legal.agreement">Acuerdo</a>
+    <a href="legal/terminos.html" data-i18n="legal.terms">Términos</a>
+    <a href="legal/privacidad.html" data-i18n="legal.privacy">Privacidad</a>
+    <a href="legal/contacto.html" data-i18n="menu.contact">Contacto</a>
+  </footer>
 </section>
 
 <!-- ============= LESSON SCREEN ============= -->
@@ -130,8 +138,8 @@
       <div class="top-actions">
         <button id="btnSidebarMobile" class="ghost mobile-lessons" aria-controls="sidebar" aria-expanded="false" data-i18n="journey.lessons">Lecciones</button>
         <button id="btnMenu2" class="ghost" data-i18n="lesson.back_menu">← Menú</button>
-        <button id="btnLang2" class="ghost" title="Idioma">🌐</button>
-        <button id="btnTheme2" class="ghost" title="Tema">🌓</button>
+        <button id="btnLang2" class="ghost" title="Idioma" data-i18n-title="ui.language">🌐</button>
+        <button id="btnTheme2" class="ghost" title="Tema" data-i18n-title="ui.theme">🌓</button>
       </div>
     </div>
 
@@ -149,13 +157,13 @@
 
       <div class="pane code-pane">
         <div class="code-head">
-          <h3>⌨️ <span data-i18n="lesson.editor">Tu código</span> <span class="muted small">(escríbelo desde cero)</span></h3>
+          <h3>⌨️ <span data-i18n="lesson.editor">Tu código</span> <span class="muted small" data-i18n="lesson.from_scratch">(escríbelo desde cero)</span></h3>
           <div class="hint-inline" id="hintInline" style="display:none"></div>
         </div>
         <textarea id="code" class="code" spellcheck="false" placeholder="# Escribe tu código aquí..."></textarea>
         <div id="stdinBox" class="stdin-box" hidden>
           <label for="stdin" data-i18n="lesson.input_values">Valores para input() (uno por línea)</label>
-          <textarea id="stdin" rows="2" spellcheck="false" placeholder="Ejemplo: 18"></textarea>
+          <textarea id="stdin" rows="2" spellcheck="false" placeholder="Ejemplo: 18" data-i18n-placeholder="lesson.input_example"></textarea>
         </div>
         <div class="editor-bar">
           <button id="runBtn" class="primary">▶ <span data-i18n="lesson.run">Ejecutar</span></button>
@@ -169,6 +177,11 @@
         <div class="output-head"><h3>📤 <span data-i18n="lesson.output">Salida</span></h3><span id="pyStatus" class="status">⏳ Cargando Python…</span></div>
         <pre id="output" class="out">Pulsa ▶ Ejecutar para lanzar tu código.</pre>
         <div id="checkBar" class="checks" style="display:none"></div>
+        <details class="work-history">
+          <summary data-i18n="history.title">Historial de trabajo</summary>
+          <p class="muted" data-i18n="history.note">Últimas 10 ejecuciones o comprobaciones de esta lección, guardadas en este navegador.</p>
+          <div id="historyList"></div>
+        </details>
       </div>
     </div>
   </main>
@@ -179,7 +192,7 @@
    href="https://genspark.ai"
    target="_blank"
    rel="noopener"
-   title="Pregunta a la IA">
+   title="Pregunta a la IA" data-i18n-title="chat.ask">
   <span class="chat-icon">💬</span>
   <span class="chat-text" data-i18n="chat.ask">Pregunta a la IA</span>
 </a>
@@ -193,6 +206,7 @@
 <script src="assets/avatars.js"></script>
 <script src="assets/lessons.js"></script>
 <script src="assets/lesson-notes.js"></script>
+<script src="assets/lesson-english.js"></script>
 <script src="assets/runner.js"></script>
 <script src="assets/app.js"></script>
 </body>
